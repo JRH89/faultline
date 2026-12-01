@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /demo
+Disallow: /dashboard
+Disallow: /incidents
+Disallow: /runbooks
+Disallow: /settings
+Disallow: /mcp
+Disallow: /api/
+
+Sitemap: /sitemap.xml

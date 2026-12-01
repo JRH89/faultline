@@ -1,0 +1,44 @@
+<% content_for :title, "Create Workspace — Faultline" %>
+
+<div class="mx-auto max-w-md py-12">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8">
+    <h1 class="text-xl font-semibold text-white">Create your Faultline workspace</h1>
+    <p class="mt-1 text-sm text-zinc-400">Connect repositories, investigate incidents, and publish verified runbooks over MCP.</p>
+
+    <% if @user.errors.any? %>
+      <div class="mt-4 rounded-md border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">
+        <ul class="list-disc pl-4 space-y-1">
+          <% @user.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @user, url: registration_path, class: "mt-6 space-y-4" do |f| %>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Workspace name</label>
+        <%= text_field_tag :workspace_name, params[:workspace_name], placeholder: "Acme Platform Engineering", required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Your name</label>
+        <%= f.text_field :name, required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Email address</label>
+        <%= f.email_field :email_address, required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Password (min 8 chars)</label>
+        <%= f.password_field :password, required: true, minlength: 8, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Confirm password</label>
+        <%= f.password_field :password_confirmation, required: true, minlength: 8, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <div class="pt-2">
+        <%= f.submit "Create workspace", class: "w-full rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>

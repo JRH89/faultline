@@ -1,0 +1,79 @@
+<% content_for :title, "#{@incident.title} — Faultline" %>
+
+<% if @active_run %>
+  <%= turbo_stream_from @active_run.stream_name %>
+<% end %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 font-mono text-xs text-zinc-400">
+        <%= link_to "← Incidents", incidents_path, class: "text-emerald-400 hover:underline" %>
+        <span>/</span>
+        <span class="rounded border px-1.5 py-0.5 uppercase <%= severity_badge_classes(@incident.severity) %>"><%= @incident.severity %></span>
+        <span class="rounded border px-1.5 py-0.5 <%= status_badge_classes(@incident.status) %>"><%= @incident.status %></span>
+      </div>
+      <h1 class="mt-2 text-2xl font-semibold text-white"><%= @incident.title %></h1>
+      <div class="mt-1 font-mono text-xs text-zinc-500">
+        Repository: <span class="text-zinc-300"><%= @incident.repository_source&.name || "None" %></span> · Created <%= time_ago_in_words(@incident.created_at) %> ago
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <%= button_to "Run Investigation", investigate_incident_path(@incident), method: :post, class: "rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <% if @active_run&.completed? %>
+        <%= link_to "Review & Approve", review_incident_path(@incident, run_id: @active_run.id), class: "rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20" %>
+      <% end %>
+    </div>
+  </div>
+
+  <% if @runs.many? %>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="font-mono text-xs text-zinc-500">RUNS:</span>
+      <% @runs.each do |r| %>
+        <%= link_to "##{r.id} (#{r.status})", incident_path(@incident, run_id: r.id), class: "rounded border px-2.5 py-1 font-mono text-xs #{r.id == @active_run&.id ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'}" %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @active_run %>
+    <%= render "investigations/run_header", run: @active_run %>
+
+    <div class="grid gap-6 lg:grid-cols-12">
+      <!-- Left/Trace Pane -->
+      <div class="lg:col-span-5 space-y-4">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">MCP Tool Trace</h2>
+        <div id="investigation_tool_calls_<%= @active_run.id %>" class="space-y-2.5">
+          <% @active_run.tool_calls.each do |tc| %>
+            <%= render "investigations/tool_call", tool_call: tc %>
+          <% end %>
+        </div>
+
+        <div id="incident_raw_log_panel" class="rounded-lg border border-zinc-800 bg-zinc-900/50 transition">
+          <details>
+            <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-zinc-300 hover:bg-zinc-900">
+              Raw Incident Input / Logs
+            </summary>
+            <pre class="max-h-72 overflow-auto border-t border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-300"><%= @incident.raw_input %></pre>
+          </details>
+        </div>
+      </div>
+
+      <!-- Right/Draft Pane -->
+      <div class="lg:col-span-7">
+        <%= render "investigations/draft_pane", run: @active_run, incident: @incident %>
+      </div>
+    </div>
+  <% else %>
+    <div class="grid gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Raw Incident Input</h2>
+        <pre class="mt-3 overflow-x-auto rounded bg-zinc-950 p-4 font-mono text-xs text-zinc-300"><%= @incident.raw_input %></pre>
+      </div>
+      <div class="lg:col-span-5 rounded-xl border border-dashed border-zinc-800 p-8 text-center">
+        <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">Ready to Investigate</div>
+        <p class="mt-2 text-sm text-zinc-500">Click <strong>Run Investigation</strong> to launch the bounded MCP agent and verify citations.</p>
+      </div>
+    </div>
+  <% end %>
+</div>

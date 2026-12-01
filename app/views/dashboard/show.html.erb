@@ -1,0 +1,116 @@
+<% content_for :title, "Dashboard — Faultline" %>
+
+<div class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Workspace Overview</h1>
+      <p class="mt-1 text-sm text-zinc-400"><%= current_workspace.name %> · Incident investigation &amp; verified MCP runbooks</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <%= link_to "New Incident", new_incident_path, class: "rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
+      <%= link_to "Configure MCP & Repos", settings_path, class: "rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 hover:border-zinc-500" %>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <% [
+      ["Active Incidents", @stats[:active_incidents], "text-amber-300"],
+      ["Resolved Incidents", @stats[:resolved_incidents], "text-emerald-300"],
+      ["Approved Runbooks", @stats[:approved_runbooks], "text-white"],
+      ["Connected Repos", @stats[:connected_repos], "text-sky-300"]
+    ].each do |label, value, color| %>
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+        <div class="font-mono text-xs uppercase tracking-wider text-zinc-400"><%= label %></div>
+        <div class="mt-2 font-mono text-3xl font-semibold <%= color %>"><%= value %></div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Active Incidents -->
+    <div class="lg:col-span-7 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Active Incidents</h2>
+        <%= link_to "View all &rarr;".html_safe, incidents_path, class: "text-xs text-emerald-400 hover:underline" %>
+      </div>
+
+      <% if @active_incidents.any? %>
+        <div class="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/50">
+          <% @active_incidents.each do |inc| %>
+            <div class="flex items-center justify-between gap-4 p-4 hover:bg-zinc-900/80">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase <%= severity_badge_classes(inc.severity) %>"><%= inc.severity %></span>
+                  <span class="rounded border px-1.5 py-0.5 font-mono text-[10px] <%= status_badge_classes(inc.status) %>"><%= inc.status %></span>
+                </div>
+                <%= link_to inc.title, incident_path(inc), class: "mt-1.5 block truncate text-sm font-medium text-white hover:text-emerald-300" %>
+                <div class="mt-0.5 font-mono text-[11px] text-zinc-500">
+                  <%= inc.repository_source&.name || "No repository" %> · <%= time_ago_in_words(inc.created_at) %> ago
+                </div>
+              </div>
+              <%= link_to "Open", incident_path(inc), class: "shrink-0 rounded border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:border-zinc-500" %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="rounded-xl border border-dashed border-zinc-800 p-8 text-center text-sm text-zinc-500">
+          No active incidents. <%= link_to "Create your first incident", new_incident_path, class: "text-emerald-400 hover:underline" %>.
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Recent Runs & Approved Runbooks -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="space-y-3">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Recent Investigation Runs</h2>
+        <% if @recent_runs.any? %>
+          <div class="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/50">
+            <% @recent_runs.each do |run| %>
+              <div class="flex items-center justify-between gap-3 p-3.5">
+                <div class="min-w-0">
+                  <%= link_to run.incident.title, incident_path(run.incident, run_id: run.id), class: "block truncate text-xs font-medium text-zinc-100 hover:text-emerald-300" %>
+                  <div class="mt-1 flex items-center gap-2 font-mono text-[11px] text-zinc-500">
+                    <span class="rounded border px-1.5 py-0.5 <%= status_badge_classes(run.status) %>"><%= run.status %></span>
+                    <span><%= run.step_count %> steps</span>
+                    <% if run.verification_rate.present? %>
+                      <span class="text-emerald-400"><%= run.verification_rate %>% verified</span>
+                    <% end %>
+                  </div>
+                </div>
+                <span class="font-mono text-[11px] text-zinc-500"><%= run.mode %></span>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+            No investigation runs yet.
+          </div>
+        <% end %>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Approved Runbooks (Live on /mcp)</h2>
+          <%= link_to "All runbooks &rarr;".html_safe, runbooks_path, class: "text-xs text-emerald-400 hover:underline" %>
+        </div>
+        <% if @approved_runbooks.any? %>
+          <div class="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/50">
+            <% @approved_runbooks.each do |rb| %>
+              <div class="p-3.5">
+                <%= link_to rb.title, runbook_path(rb), class: "block text-xs font-medium text-zinc-100 hover:text-emerald-300" %>
+                <div class="mt-1 font-mono text-[11px] text-zinc-500">
+                  <%= rb.slug %> · v<%= rb.current_revision&.version_number || 1 %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+            Approve an investigation draft to publish your first MCP runbook.
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

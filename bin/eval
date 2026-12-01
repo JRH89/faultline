@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+
+mode = "replay"
+OptionParser.new do |opts|
+  opts.banner = "Usage: bin/eval [--mode=replay|live]"
+  opts.on("--mode=MODE", %w[replay live], "Evaluation mode: replay (default) or live") do |m|
+    mode = m
+  end
+end.parse!
+
+require_relative "../config/environment"
+
+report = Faultline::EvalRunner.new(mode: mode).run!
+exit(report["overall_passed"] ? 0 : 1)

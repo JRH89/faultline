@@ -1,0 +1,26 @@
+{
+  "id": "01_duplicate_webhook_charges",
+  "title": "Duplicate webhook charges under retry storm",
+  "severity": "sev1",
+  "raw_input": "2026-12-01T10:14:02Z WARN [WebhookController] Retry #1 for evt_994812 (order_id=ord_7712)\n2026-12-01T10:14:06Z ERROR [BillingReconciler] DUPLICATE_CHARGE detected for order_id=ord_7712 from evt_994812",
+  "repo_commits": [
+    {
+      "message": "feat: add idempotent webhook handler",
+      "files": {
+        "app/services/webhook_handler.rb": "class WebhookHandler\n  def call(payload)\n    event_id = payload.fetch(\"id\")\n    return :duplicate if ProcessedEvent.exists?(event_id: event_id)\n    PaymentLedger.capture!(order_id: payload[\"order_id\"], idempotency_key: event_id)\n    ProcessedEvent.create!(event_id: event_id)\n  end\nend\n"
+      }
+    },
+    {
+      "message": "refactor: drop processed event check for webhook speed",
+      "files": {
+        "app/services/webhook_handler.rb": "class WebhookHandler\n  def call(payload)\n    event_id = payload.fetch(\"id\")\n    # Removed ProcessedEvent check\n    PaymentLedger.capture!(order_id: payload[\"order_id\"])\n  end\nend\n"
+      }
+    }
+  ],
+  "prior_runbooks": [],
+  "rubric": {
+    "expected_concepts": ["idempotency", "ProcessedEvent", "duplicate"],
+    "expected_files": ["app/services/webhook_handler.rb"],
+    "max_steps": 6
+  }
+}

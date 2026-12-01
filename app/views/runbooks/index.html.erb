@@ -1,0 +1,53 @@
+<% content_for :title, "Runbooks — Faultline" %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Verified Runbooks</h1>
+      <p class="mt-1 text-sm text-zinc-400">Approved runbooks are indexed with PostgreSQL full-text search and served to Claude Code / Cursor via <code class="font-mono text-emerald-300">POST /mcp</code>.</p>
+    </div>
+  </div>
+
+  <%= form_with url: runbooks_path, method: :get, class: "flex flex-wrap items-center gap-3" do %>
+    <%= text_field_tag :q, params[:q], placeholder: "Full-text search runbooks...", class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+    <%= select_tag :status, options_for_select([["All statuses", ""]] + Runbook::STATUSES.map { |s| [s.titleize, s] }, params[:status]), class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200" %>
+    <%= select_tag :tag, options_for_select([["All tags", ""]] + @all_tags.map { |t| [t, t] }, params[:tag]), class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200" %>
+    <%= submit_tag "Search", class: "rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700 cursor-pointer" %>
+  <% end %>
+
+  <% if @runbooks.any? %>
+    <div class="grid gap-4 md:grid-cols-2">
+      <% @runbooks.each do |rb| %>
+        <div class="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 hover:border-zinc-700">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="rounded border px-2 py-0.5 font-mono text-[11px] <%= status_badge_classes(rb.status) %>"><%= rb.status %></span>
+              <span class="font-mono text-[11px] text-zinc-500">v<%= rb.current_revision&.version_number || 1 %></span>
+            </div>
+            <%= link_to rb.title, runbook_path(rb), class: "mt-2 block text-base font-semibold text-white hover:text-emerald-300" %>
+            <div class="mt-1 font-mono text-xs text-zinc-500"><%= rb.slug %></div>
+            <% if rb.current_revision&.summary.present? %>
+              <p class="mt-2 text-xs leading-relaxed text-zinc-400"><%= rb.current_revision.summary.truncate(220) %></p>
+            <% end %>
+            <% if Array(rb.tags).any? %>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                <% rb.tags.each do |tag| %>
+                  <span class="rounded bg-zinc-800 px-2 py-0.5 font-mono text-[11px] text-zinc-300">#<%= tag %></span>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-zinc-800 pt-3">
+            <%= link_to "View Runbook", runbook_path(rb), class: "text-xs font-medium text-emerald-400 hover:underline" %>
+            <%= link_to "Export .md", export_runbook_path(rb), class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-sm text-zinc-500">
+      No runbooks found. Approve an investigation draft to publish your first runbook.
+    </div>
+  <% end %>
+</div>

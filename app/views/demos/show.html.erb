@@ -1,0 +1,90 @@
+<% content_for :title, "Interactive Demo — Faultline" %>
+<% content_for :meta_description, "Run a zero-friction AI incident investigation against Faultline's bundled sample microservice repo with live MCP tool traces and deterministic citation verification." %>
+
+<div class="space-y-8">
+  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800 pb-6">
+    <div class="space-y-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-0.5 font-mono text-xs text-emerald-300">
+        ZERO-FRICTION SANDBOX · NO SIGNUP REQUIRED
+      </div>
+      <h1 class="text-2xl font-semibold text-white">Interactive Incident Investigation Demo</h1>
+      <p class="max-w-3xl text-sm text-zinc-400">
+        Backed by the bundled <code class="font-mono text-zinc-200">demo/sample_service</code> checkout &amp; webhook microservice (real git history with intentional regressions) and a pre-approved runbook.
+        Click <strong class="text-zinc-200">Run Investigation</strong> to watch the bounded MCP agent inspect code, git commits, logs, and prior runbooks, then verify every citation deterministically.
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-zinc-800 bg-zinc-900/70 px-4 py-3 font-mono text-xs">
+      <div class="text-zinc-500">EXECUTION MODE</div>
+      <% if @remaining_live_runs > 0 %>
+        <div class="mt-1 text-cyan-300">Live Claude Run (<%= @remaining_live_runs %> left/hr)</div>
+      <% else %>
+        <div class="mt-1 text-emerald-300">Recorded Replay (Real MCP Tools + Verifier)</div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- 3 Seeded Incidents -->
+  <section class="space-y-4">
+    <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Seeded Incidents Against sample_service</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+      <% @seeded_incidents.each do |inc| %>
+        <div class="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/60 p-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="rounded border px-2 py-0.5 font-mono text-[11px] uppercase <%= severity_badge_classes(inc.severity) %>"><%= inc.severity %></span>
+              <span class="font-mono text-[11px] text-zinc-500"><%= inc.repository_source&.name %></span>
+            </div>
+            <h3 class="text-base font-semibold text-white"><%= inc.title %></h3>
+            <pre class="max-h-32 overflow-hidden rounded bg-zinc-950 p-2.5 font-mono text-[11px] leading-relaxed text-zinc-400"><%= inc.raw_input.truncate(240) %></pre>
+          </div>
+
+          <div class="mt-5 flex items-center justify-between gap-2 border-t border-zinc-800 pt-4">
+            <%= button_to "Run Investigation", demo_investigate_path(inc), method: :post, class: "rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+            <% if (latest = inc.latest_run) %>
+              <%= link_to "View Last Run", demo_run_path(latest), class: "text-xs font-mono text-zinc-400 hover:text-zinc-200" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Custom Incident Submission against Sample Repo -->
+  <section class="grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <h2 class="text-base font-semibold text-white">Or Paste Custom Incident Notes</h2>
+      <p class="mt-1 text-xs text-zinc-400">Test the agent against the bundled <code class="font-mono text-zinc-300">sample_service</code> repository with your own log excerpt.</p>
+
+      <%= form_with url: demo_incidents_path, method: :post, class: "mt-4 space-y-4" do %>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-zinc-300">Incident Title</label>
+            <%= text_field_tag :title, nil, required: true, placeholder: "e.g., Spike in 503s on /checkout/confirm", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-300">Severity</label>
+            <%= select_tag :severity, options_for_select(Incident::SEVERITIES.map { |s| [s.upcase, s] }, "sev2"), class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300">Raw Logs / Alert Payload</label>
+          <%= text_area_tag :raw_input, nil, rows: 4, required: true, placeholder: "Paste error stack traces, alert payload, or rough notes...", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <%= submit_tag "Run Demo Investigation", class: "rounded-md border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer" %>
+      <% end %>
+    </div>
+
+    <div class="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-3">
+      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Pre-Approved Demo Runbooks</h2>
+      <p class="text-xs text-zinc-400">Indexed in the demo workspace so the agent can demonstrate <code class="font-mono text-emerald-300">search_runbooks</code> reuse.</p>
+      <% @approved_runbooks.each do |rb| %>
+        <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3.5">
+          <div class="font-mono text-xs text-emerald-400"><%= rb.slug %></div>
+          <div class="mt-1 text-sm font-medium text-white"><%= rb.title %></div>
+          <p class="mt-1 text-xs text-zinc-400"><%= rb.current_revision&.summary&.truncate(180) %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

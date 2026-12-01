@@ -1,0 +1,48 @@
+<% content_for :title, "Demo Investigation — #{@incident.title}" %>
+
+<%= turbo_stream_from @run.stream_name %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 text-xs font-mono text-zinc-400">
+        <%= link_to "← Back to Interactive Demo", demo_path, class: "text-emerald-400 hover:underline" %>
+        <span>/</span>
+        <span>Incident #<%= @incident.id %></span>
+      </div>
+      <h1 class="mt-1 text-2xl font-semibold text-white"><%= @incident.title %></h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= button_to "Re-run Investigation", demo_investigate_path(@incident), method: :post, class: "rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500 cursor-pointer" %>
+      <%= link_to "Create Your Own Workspace", new_registration_path, class: "rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400" %>
+    </div>
+  </div>
+
+  <%= render "investigations/run_header", run: @run %>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Left: Tool Trace & Raw Log -->
+    <div class="lg:col-span-5 space-y-4">
+      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">MCP Tool Trace</h2>
+      <div id="investigation_tool_calls_<%= @run.id %>" class="space-y-2.5">
+        <% @run.tool_calls.each do |tc| %>
+          <%= render "investigations/tool_call", tool_call: tc %>
+        <% end %>
+      </div>
+
+      <div id="incident_raw_log_panel" class="rounded-lg border border-zinc-800 bg-zinc-900/50 transition">
+        <details>
+          <summary class="cursor-pointer px-4 py-3 font-mono text-xs text-zinc-300 hover:bg-zinc-900">
+            Raw Incident Input / Logs
+          </summary>
+          <pre class="max-h-72 overflow-auto border-t border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-zinc-300"><%= @incident.raw_input %></pre>
+        </details>
+      </div>
+    </div>
+
+    <!-- Right: Verified Draft -->
+    <div class="lg:col-span-7">
+      <%= render "investigations/draft_pane", run: @run, incident: @incident %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,26 @@
+{
+  "id": "05_unbounded_job_retry_oom",
+  "title": "Worker OOMKilled loading full export table into memory",
+  "severity": "sev2",
+  "raw_input": "2026-12-01T13:20:10Z INFO [ExportInvoicesJob] Starting nightly invoice export\n2026-12-01T13:21:44Z ERROR [kubelet] Container worker OOMKilled (exit 137, memory=2048Mi) during ExportInvoicesJob",
+  "repo_commits": [
+    {
+      "message": "feat: stream invoices with find_each",
+      "files": {
+        "app/jobs/export_invoices_job.rb": "class ExportInvoicesJob\n  def perform\n    Invoice.find_each(batch_size: 500) { |inv| write_row(inv) }\n  end\nend\n"
+      }
+    },
+    {
+      "message": "refactor: load all invoices for sorting",
+      "files": {
+        "app/jobs/export_invoices_job.rb": "class ExportInvoicesJob\n  def perform\n    Invoice.all.to_a.sort_by(&:created_at).each { |inv| write_row(inv) }\n  end\nend\n"
+      }
+    }
+  ],
+  "prior_runbooks": [],
+  "rubric": {
+    "expected_concepts": ["OOM", "find_each", "Invoice.all"],
+    "expected_files": ["app/jobs/export_invoices_job.rb"],
+    "max_steps": 6
+  }
+}

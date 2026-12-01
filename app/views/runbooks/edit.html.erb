@@ -1,0 +1,52 @@
+<% content_for :title, "Edit Runbook — #{@runbook.title}" %>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div>
+    <%= link_to "← Back to Runbook", runbook_path(@runbook), class: "font-mono text-xs text-emerald-400 hover:underline" %>
+    <h1 class="mt-2 text-2xl font-semibold text-white">Publish New Revision</h1>
+    <p class="mt-1 text-sm text-zinc-400">Saving creates an immutable <code class="font-mono text-zinc-200">RunbookRevision</code> and updates your workspace MCP index.</p>
+  </div>
+
+  <%= form_with url: runbook_path(@runbook), method: :patch, class: "space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6" do %>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-zinc-300">Title</label>
+        <%= text_field_tag :title, @runbook.title, required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" %>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Tags (comma-separated)</label>
+        <%= text_field_tag :tags, Array(@runbook.tags).join(", "), class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white" %>
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Summary</label>
+      <%= text_area_tag :summary, @revision&.summary, rows: 3, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white" %>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Root Cause Hypotheses (JSON)</label>
+      <%= text_area_tag :hypotheses_json, JSON.pretty_generate(Array(@revision&.root_cause_hypotheses)), rows: 5, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200" %>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Timeline (JSON)</label>
+      <%= text_area_tag :timeline_json, JSON.pretty_generate(Array(@revision&.timeline)), rows: 5, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200" %>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Mitigation &amp; Recovery Steps (JSON)</label>
+      <%= text_area_tag :steps_json, JSON.pretty_generate(Array(@revision&.steps)), rows: 6, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200" %>
+    </div>
+
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Verification Checks (JSON)</label>
+      <%= text_area_tag :checks_json, JSON.pretty_generate(Array(@revision&.verification_checks)), rows: 5, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200" %>
+    </div>
+
+    <div class="flex justify-end gap-3 border-t border-zinc-800 pt-4">
+      <%= link_to "Cancel", runbook_path(@runbook), class: "rounded-md border border-zinc-700 px-4 py-2 text-xs text-zinc-300" %>
+      <%= submit_tag "Approve & Publish Revision", class: "rounded-md bg-emerald-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

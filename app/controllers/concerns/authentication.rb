@@ -1,0 +1,81 @@
+module Authentication
+  extend ActiveSupport::Concern
+
+  included do
+    before_action :require_authentication
+    helper_method :authenticated?, :current_user, :current_workspace
+  end
+
+  class_methods do
+    def allow_unauthenticated_access(**options)
+      skip_before_action :require_authentication, **options
+    end
+  end
+
+  private
+
+  def authenticated?
+    resume_session.present?
+  end
+
+  def current_user
+    Current.user
+  end
+
+  def current_workspace
+    Current.workspace
+  end
+
+  def require_authentication
+    resume_session || request_authentication
+  end
+
+  def resume_session
+    Current.session ||= find_session_by_cookie
+    if Current.session
+      Current.workspace ||= resolve_workspace_for(Current.session.user)
+    end
+    Current.session
+  end
+
+  def find_session_by_cookie
+    return nil unless cookies.signed[:session_id]
+
+    Session.includes(:user).find_by(id: cookies.signed[:session_id])
+  end
+
+  def resolve_workspace_for(user)
+    return nil unless user
+
+    if cookies.signed[:workspace_id]
+      ws = user.workspaces.find_by(id: cookies.signed[:workspace_id])
+      return ws if ws
+    end
+    user.workspaces.order(:id).first
+  end
+
+  def request_authentication
+    session[:return_to_after_authenticating] = request.url
+    redirect_to new_session_path, alert: "Please sign in to continue."
+  end
+
+  def after_authentication_url
+    session.delete(:return_to_after_authenticating) || dashboard_path
+  end
+
+  def start_new_session_for(user)
+    user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |user_session|
+      Current.session = user_session
+      Current.workspace = resolve_workspace_for(user)
+      cookies.signed.permanent[:session_id] = { value: user_session.id, httponly: true, same_site: :lax }
+    end
+  end
+
+  def terminate_session
+    Current.session&.destroy
+    cookies.delete(:session_id)
+    cookies.delete(:workspace_id)
+    Current.session = nil
+    Current.workspace = nil
+  end
+end

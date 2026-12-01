@@ -1,0 +1,74 @@
+{
+  "steps": [
+    {
+      "thought": "Let's slice the incident logs for DUPLICATE_CHARGE and inspect recent commits on WebhookHandler.",
+      "tool_calls": [
+        { "name": "slice_logs", "arguments": { "pattern": "DUPLICATE_CHARGE", "context_lines": 2 } },
+        { "name": "recent_commits", "arguments": { "limit": 5 } }
+      ]
+    },
+    {
+      "thought": "The commit 'refactor: simplify webhook handler for faster retries' touched webhook_handler.rb. Let's read app/services/webhook_handler.rb.",
+      "tool_calls": [
+        { "name": "read_file", "arguments": { "path": "app/services/webhook_handler.rb", "start_line": 1, "end_line": 30 } }
+      ]
+    }
+  ],
+  "final_draft": {
+    "title": "Runbook: Duplicate Webhook Charges Under Retry Storm",
+    "summary": "A recent refactor removed ProcessedEventStore idempotency checks and the idempotency_key argument from WebhookHandler#call, causing upstream Stripe retries to capture duplicate charges for the same order.",
+    "timeline": [
+      {
+        "timestamp": "10:14:02Z",
+        "event": "Upstream Stripe retry #1 arrived for evt_994812 and captured ch_1001.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "Upstream Stripe timeout, retry #1 for evt_994812 (order_id=ord_7712, amount_cents=4900)" }
+        ]
+      },
+      {
+        "timestamp": "10:14:06Z",
+        "event": "Retry #2 for evt_994812 bypassed deduplication and triggered DUPLICATE_CHARGE for ord_7712.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "DUPLICATE_CHARGE detected for order_id=ord_7712: charges=[ch_1001, ch_1002] from same event evt_994812" }
+        ]
+      }
+    ],
+    "root_cause_hypotheses": [
+      {
+        "hypothesis": "WebhookHandler#call no longer checks ProcessedEventStore or passes idempotency_key to PaymentLedger#capture_charge!.",
+        "confidence": "high",
+        "reasoning": "Commit 'refactor: simplify webhook handler for faster retries' removed the ProcessedEventStore lookup to save 4ms, leaving webhook retries unguarded.",
+        "citations": [
+          { "source_type": "git_commit", "locator": "{{commit_sha:simplify webhook handler}}", "quote": "refactor: simplify webhook handler for faster retries" },
+          { "source_type": "repo_file", "locator": "app/services/webhook_handler.rb:7-15", "quote": "removed ProcessedEventStore lookup to shave 4ms off p99 webhook latency" }
+        ]
+      }
+    ],
+    "runbook_steps": [
+      {
+        "title": "Revert the webhook handler refactor immediately",
+        "instruction": "Revert commit {{commit_sha:simplify webhook handler}} to restore @store.processed?(event_id), @store.mark_processed!(event_id), and idempotency_key: event_id in app/services/webhook_handler.rb.",
+        "citations": [
+          { "source_type": "git_commit", "locator": "{{commit_sha:simplify webhook handler}}", "quote": "refactor: simplify webhook handler for faster retries" },
+          { "source_type": "repo_file", "locator": "app/services/webhook_handler.rb:7-15", "quote": "charge = @ledger.capture_charge!(" }
+        ]
+      },
+      {
+        "title": "Reconcile and refund duplicate charges from deploy #418 window",
+        "instruction": "Query BillingReconciler for orders with multiple captured charges linked to the same webhook event_id and issue automated refunds.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "SEV1: 18 customers billed twice during webhook retry storm since deploy #418" }
+        ]
+      }
+    ],
+    "verification_checks": [
+      {
+        "check": "Replay a duplicate webhook event_id in staging",
+        "expected_outcome": "Second delivery returns status: :duplicate and does not invoke PaymentLedger#capture_charge!.",
+        "citations": [
+          { "source_type": "repo_file", "locator": "app/services/webhook_handler.rb:7-15", "quote": "event_id = payload.fetch(\"id\")" }
+        ]
+      }
+    ]
+  }
+}

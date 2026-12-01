@@ -1,0 +1,33 @@
+{
+  "id": "03_redis_cache_stampede",
+  "title": "Redis cache stampede causing 503s",
+  "severity": "sev2",
+  "raw_input": "2026-12-01T11:45:01Z WARN [ProductCache] 148 concurrent cache misses on catalog:v2:featured\n2026-12-01T11:45:03Z ERROR [CatalogController] 503 Service Unavailable: PG::QueryCanceled",
+  "repo_commits": [
+    {
+      "message": "feat: add product cache with redis lock",
+      "files": {
+        "app/services/product_cache.rb": "class ProductCache\n  def fetch(key)\n    @redis.with_lock(\"lock:#{key}\") { @repo.load(key) }\n  end\nend\n"
+      }
+    },
+    {
+      "message": "perf: remove redis mutex lock",
+      "files": {
+        "app/services/product_cache.rb": "class ProductCache\n  def fetch(key)\n    # Direct DB fallback without mutex\n    @repo.load(key)\n  end\nend\n"
+      }
+    }
+  ],
+  "prior_runbooks": [
+    {
+      "slug": "redis-cache-stampede-guide",
+      "title": "Redis Cache Stampede Guide",
+      "tags": ["redis", "cache"],
+      "summary": "Restore redis with_lock distributed mutex to prevent thundering-herd 503s."
+    }
+  ],
+  "rubric": {
+    "expected_concepts": ["mutex", "stampede", "with_lock"],
+    "expected_files": ["app/services/product_cache.rb"],
+    "max_steps": 6
+  }
+}

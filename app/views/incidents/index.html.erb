@@ -1,0 +1,65 @@
+<% content_for :title, "Incidents — Faultline" %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">Incidents</h1>
+      <p class="mt-1 text-sm text-zinc-400">Submit logs, trigger bounded MCP investigations, and review verified runbook drafts.</p>
+    </div>
+    <%= link_to "New Incident", new_incident_path, class: "rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
+  </div>
+
+  <%= form_with url: incidents_path, method: :get, class: "flex flex-wrap items-center gap-3" do %>
+    <%= text_field_tag :q, params[:q], placeholder: "Search incidents...", class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+    <%= select_tag :status, options_for_select([["All statuses", ""]] + Incident::STATUSES.map { |s| [s.titleize, s] }, params[:status]), class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200" %>
+    <%= select_tag :severity, options_for_select([["All severities", ""]] + Incident::SEVERITIES.map { |s| [s.upcase, s] }, params[:severity]), class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200" %>
+    <%= submit_tag "Filter", class: "rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 hover:bg-zinc-700 cursor-pointer" %>
+  <% end %>
+
+  <div class="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/50">
+    <% if @incidents.any? %>
+      <table class="min-w-full divide-y divide-zinc-800 text-left text-sm">
+        <thead class="bg-zinc-900 font-mono text-xs uppercase text-zinc-400">
+          <tr>
+            <th class="px-4 py-3">Severity</th>
+            <th class="px-4 py-3">Incident</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3">Repository</th>
+            <th class="px-4 py-3">Latest Verification</th>
+            <th class="px-4 py-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/80">
+          <% @incidents.each do |inc| %>
+            <% latest = inc.latest_run %>
+            <tr class="hover:bg-zinc-900/70">
+              <td class="px-4 py-3">
+                <span class="rounded border px-2 py-0.5 font-mono text-xs uppercase <%= severity_badge_classes(inc.severity) %>"><%= inc.severity %></span>
+              </td>
+              <td class="px-4 py-3 font-medium text-white">
+                <%= link_to inc.title, incident_path(inc), class: "hover:text-emerald-300" %>
+              </td>
+              <td class="px-4 py-3">
+                <span class="rounded border px-2 py-0.5 font-mono text-xs <%= status_badge_classes(inc.status) %>"><%= inc.status %></span>
+              </td>
+              <td class="px-4 py-3 font-mono text-xs text-zinc-400"><%= inc.repository_source&.name || "—" %></td>
+              <td class="px-4 py-3 font-mono text-xs text-zinc-300">
+                <% if latest&.verification_rate.present? %>
+                  <span class="text-emerald-400"><%= latest.verification_rate %>%</span>
+                  <span class="text-zinc-500">(<%= latest.verification_summary["verified"] %>/<%= latest.verification_summary["total"] %>)</span>
+                <% else %>
+                  <span class="text-zinc-500">—</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <%= link_to "Open", incident_path(inc), class: "rounded border border-zinc-700 px-2.5 py-1 text-xs text-zinc-200 hover:border-zinc-500" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="p-10 text-center text-sm text-zinc-500">No incidents match your filters.</div>
+    <% end %>
+  </div>
+</div>

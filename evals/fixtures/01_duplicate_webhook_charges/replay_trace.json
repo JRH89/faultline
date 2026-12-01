@@ -1,0 +1,54 @@
+{
+  "steps": [
+    {
+      "thought": "Inspecting incident logs, recent commits, and webhook_handler.rb.",
+      "tool_calls": [
+        { "name": "slice_logs", "arguments": { "pattern": "DUPLICATE_CHARGE", "context_lines": 1 } },
+        { "name": "recent_commits", "arguments": { "limit": 5 } },
+        { "name": "read_file", "arguments": { "path": "app/services/webhook_handler.rb", "start_line": 1, "end_line": 20 } }
+      ]
+    }
+  ],
+  "final_draft": {
+    "title": "Runbook: Duplicate Webhook Charges",
+    "summary": "Recent commit removed the ProcessedEvent idempotency check in WebhookHandler#call, causing duplicate charges on retries.",
+    "timeline": [
+      {
+        "timestamp": "10:14:06Z",
+        "event": "DUPLICATE_CHARGE detected for ord_7712 on webhook retry.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "DUPLICATE_CHARGE detected for order_id=ord_7712 from evt_994812" }
+        ]
+      }
+    ],
+    "root_cause_hypotheses": [
+      {
+        "hypothesis": "WebhookHandler removed ProcessedEvent idempotency guard.",
+        "confidence": "high",
+        "reasoning": "Commit dropped ProcessedEvent check and idempotency_key.",
+        "citations": [
+          { "source_type": "git_commit", "locator": "{{commit_sha:drop processed event check}}", "quote": "refactor: drop processed event check for webhook speed" },
+          { "source_type": "repo_file", "locator": "app/services/webhook_handler.rb:1-7", "quote": "# Removed ProcessedEvent check" }
+        ]
+      }
+    ],
+    "runbook_steps": [
+      {
+        "title": "Restore ProcessedEvent idempotency check",
+        "instruction": "Revert commit {{commit_sha:drop processed event check}} in app/services/webhook_handler.rb.",
+        "citations": [
+          { "source_type": "repo_file", "locator": "app/services/webhook_handler.rb:1-7", "quote": "PaymentLedger.capture!(order_id: payload[\"order_id\"])" }
+        ]
+      }
+    ],
+    "verification_checks": [
+      {
+        "check": "Replay duplicate webhook event",
+        "expected_outcome": "Returns :duplicate without capturing a second charge.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "Retry #1 for evt_994812" }
+        ]
+      }
+    ]
+  }
+}

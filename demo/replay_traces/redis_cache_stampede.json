@@ -1,0 +1,64 @@
+{
+  "steps": [
+    {
+      "thought": "Let's check existing approved runbooks for Redis cache stampede, slice the logs, and inspect ProductCache and recent commits.",
+      "tool_calls": [
+        { "name": "search_runbooks", "arguments": { "query": "redis cache stampede" } },
+        { "name": "slice_logs", "arguments": { "pattern": "cache misses", "context_lines": 2 } },
+        { "name": "recent_commits", "arguments": { "limit": 5, "path": "app/services/product_cache.rb" } },
+        { "name": "read_file", "arguments": { "path": "app/services/product_cache.rb", "start_line": 1, "end_line": 25 } }
+      ]
+    }
+  ],
+  "final_draft": {
+    "title": "Runbook: Redis Cache Stampede Causing 503s on Product Catalog",
+    "summary": "Deploy #420 removed the Redis distributed mutex lock (with_lock) from ProductCache#fetch_catalog, causing 148 concurrent cache misses on catalog:v2:featured expiry to overwhelm PostgreSQL. Matches existing approved runbook redis-cache-stampede-mitigation.",
+    "timeline": [
+      {
+        "timestamp": "11:45:00Z",
+        "event": "Hot Redis key catalog:v2:featured expired after 300s TTL.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "Key expired: catalog:v2:featured (TTL=300s)" }
+        ]
+      },
+      {
+        "timestamp": "11:45:03Z",
+        "event": "148 concurrent misses hit PostgreSQL directly, causing 503 statement timeouts.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "503 Service Unavailable: PG::QueryCanceled statement timeout in ProductRepo#load_category" }
+        ]
+      }
+    ],
+    "root_cause_hypotheses": [
+      {
+        "hypothesis": "Removal of @redis.with_lock in ProductCache#fetch_catalog reintroduced a thundering-herd cache stampede.",
+        "confidence": "high",
+        "reasoning": "Commit 'perf: remove redis mutex around product catalog fetch' stripped single-flight locking, matching the failure mode documented in approved runbook redis-cache-stampede-mitigation.",
+        "citations": [
+          { "source_type": "git_commit", "locator": "{{commit_sha:remove redis mutex}}", "quote": "perf: remove redis mutex around product catalog fetch" },
+          { "source_type": "repo_file", "locator": "app/services/product_cache.rb:9-19", "quote": "Direct DB fallback without mutex lock on cache miss" },
+          { "source_type": "runbook", "locator": "redis-cache-stampede-mitigation", "quote": "Mitigate thundering-herd 503s when hot Redis catalog keys expire simultaneously" }
+        ]
+      }
+    ],
+    "runbook_steps": [
+      {
+        "title": "Restore Redis distributed mutex lock per prior approved runbook",
+        "instruction": "Revert commit {{commit_sha:remove redis mutex}} so ProductCache#fetch_catalog wraps @repo.load_category in @redis.with_lock with double-checked cache reads and TTL jitter.",
+        "citations": [
+          { "source_type": "runbook", "locator": "redis-cache-stampede-mitigation", "quote": "Restore Redis distributed mutex lock in ProductCache#fetch_catalog" },
+          { "source_type": "repo_file", "locator": "app/services/product_cache.rb:9-19", "quote": "data = @repo.load_category(category)" }
+        ]
+      }
+    ],
+    "verification_checks": [
+      {
+        "check": "Verify single-flight DB fetch behavior on catalog key expiration",
+        "expected_outcome": "At most 1 DB fetch per category key per TTL window and 0% 503 errors.",
+        "citations": [
+          { "source_type": "runbook", "locator": "redis-cache-stampede-mitigation", "quote": "At most 1 DB fetch per category key per TTL window; 503 rate drops to 0%." }
+        ]
+      }
+    ]
+  }
+}

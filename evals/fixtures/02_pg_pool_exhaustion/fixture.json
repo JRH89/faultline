@@ -1,0 +1,26 @@
+{
+  "id": "02_pg_pool_exhaustion",
+  "title": "PostgreSQL connection pool exhaustion after deploy",
+  "severity": "sev1",
+  "raw_input": "2026-12-01T11:03:45Z ERROR [ActiveRecord::ConnectionTimeoutError] could not obtain a connection from the pool within 1.000 seconds; all pooled connections were in use (size=3)",
+  "repo_commits": [
+    {
+      "message": "feat: baseline database config",
+      "files": {
+        "config/database.yml": "production:\n  adapter: postgresql\n  pool: 25\n  checkout_timeout: 5\n"
+      }
+    },
+    {
+      "message": "chore: reduce db pool size to 3",
+      "files": {
+        "config/database.yml": "production:\n  adapter: postgresql\n  pool: 3\n  checkout_timeout: 1\n"
+      }
+    }
+  ],
+  "prior_runbooks": [],
+  "rubric": {
+    "expected_concepts": ["pool", "checkout_timeout", "ConnectionTimeoutError"],
+    "expected_files": ["config/database.yml"],
+    "max_steps": 6
+  }
+}

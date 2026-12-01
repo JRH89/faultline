@@ -1,0 +1,62 @@
+{
+  "steps": [
+    {
+      "thought": "Let's slice the logs for ConnectionTimeoutError and inspect recent commits and config/database.yml.",
+      "tool_calls": [
+        { "name": "slice_logs", "arguments": { "pattern": "ConnectionTimeoutError", "context_lines": 2 } },
+        { "name": "recent_commits", "arguments": { "limit": 5, "path": "config/database.yml" } },
+        { "name": "read_file", "arguments": { "path": "config/database.yml", "start_line": 1, "end_line": 20 } }
+      ]
+    }
+  ],
+  "final_draft": {
+    "title": "Runbook: PostgreSQL Connection Pool Exhaustion After Deploy",
+    "summary": "Release #419 reduced the production PostgreSQL pool size from 25 to 3 and checkout_timeout from 5s to 1s while web pods run 12 Puma threads each, causing ActiveRecord::ConnectionTimeoutError under normal traffic.",
+    "timeline": [
+      {
+        "timestamp": "11:02:11Z",
+        "event": "Release #419 rolled out to 4 web pods running 12 Puma threads each.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "Rolled out checkout-service release #419 to 4 web pods (12 Puma threads each)" }
+        ]
+      },
+      {
+        "timestamp": "11:03:45Z",
+        "event": "ActiveRecord::ConnectionTimeoutError spiked with all 3 pooled connections in use.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "could not obtain a connection from the pool within 1.000 seconds (waited 1.002s); all pooled connections were in use (size=3)" }
+        ]
+      }
+    ],
+    "root_cause_hypotheses": [
+      {
+        "hypothesis": "config/database.yml reduced pool to 3 and checkout_timeout to 1, starving 12-thread Puma workers.",
+        "confidence": "high",
+        "reasoning": "Commit 'chore: tune database pool for worker memory savings' lowered pool below Puma thread concurrency.",
+        "citations": [
+          { "source_type": "git_commit", "locator": "{{commit_sha:tune database pool}}", "quote": "chore: tune database pool for worker memory savings" },
+          { "source_type": "repo_file", "locator": "config/database.yml:1-8", "quote": "pool: 3" }
+        ]
+      }
+    ],
+    "runbook_steps": [
+      {
+        "title": "Restore PostgreSQL pool size to at least Puma thread count",
+        "instruction": "Revert commit {{commit_sha:tune database pool}} in config/database.yml to restore pool: 25 and checkout_timeout: 5, then redeploy web pods.",
+        "citations": [
+          { "source_type": "repo_file", "locator": "config/database.yml:1-8", "quote": "checkout_timeout: 1" },
+          { "source_type": "git_commit", "locator": "{{commit_sha:tune database pool}}", "quote": "chore: tune database pool for worker memory savings" }
+        ]
+      }
+    ],
+    "verification_checks": [
+      {
+        "check": "Confirm ActiveRecord::ConnectionTimeoutError rate drops to zero",
+        "expected_outcome": "0 timeout errors and /checkout 500 error rate returns below 0.1% across all 4 web pods.",
+        "citations": [
+          { "source_type": "incident_log", "locator": "incident_log", "quote": "SEV1: /checkout 500 error rate at 42% due to ConnectionTimeoutError (pool size=3)" }
+        ]
+      }
+    ]
+  }
+}

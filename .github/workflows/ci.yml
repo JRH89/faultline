@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  test_and_eval:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: faultline
+          POSTGRES_PASSWORD: faultline
+          POSTGRES_DB: faultline_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U faultline -d faultline_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: faultline
+      POSTGRES_PASSWORD: faultline
+      POSTGRES_DB: faultline_test
+      POSTGRES_TEST_DB: faultline_test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Prepare database
+        run: bin/rails db:prepare
+
+      - name: Run RuboCop
+        run: bin/rubocop
+
+      - name: Run Minitest suite
+        run: bin/rails test
+
+      - name: Run Faultline Eval Suite (replay mode)
+        run: bin/eval --mode=replay

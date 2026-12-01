@@ -1,0 +1,26 @@
+{
+  "id": "06_n_plus_one_checkout_timeout",
+  "title": "Order history endpoint timing out from N+1 queries",
+  "severity": "sev3",
+  "raw_input": "2026-12-01T14:05:12Z WARN [OrdersController#index] Completed 504 Gateway Timeout in 30012ms (ActiveRecord: 29410ms | Allocations: 482011 | Queries: 1204)",
+  "repo_commits": [
+    {
+      "message": "feat: eager load order line items",
+      "files": {
+        "app/controllers/orders_controller.rb": "class OrdersController\n  def index\n    @orders = Order.includes(:line_items, :shipment).limit(500)\n  end\nend\n"
+      }
+    },
+    {
+      "message": "cleanup: remove includes from orders index",
+      "files": {
+        "app/controllers/orders_controller.rb": "class OrdersController\n  def index\n    @orders = Order.limit(500)\n  end\nend\n"
+      }
+    }
+  ],
+  "prior_runbooks": [],
+  "rubric": {
+    "expected_concepts": ["N+1", "includes", "OrdersController"],
+    "expected_files": ["app/controllers/orders_controller.rb"],
+    "max_steps": 6
+  }
+}

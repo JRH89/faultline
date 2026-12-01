@@ -1,0 +1,123 @@
+<div id="investigation_draft_pane_<%= run.id %>" class="space-y-5">
+  <% draft = run.draft_payload || {} %>
+  <% if draft.blank? %>
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
+      <% if run.in_progress? %>
+        <div class="font-mono text-xs uppercase tracking-widest text-sky-400">Investigation In Progress</div>
+        <p class="mt-2 text-sm text-zinc-400">Tool calls will stream on the left. Once complete, Faultline will deterministically verify every citation and render the draft here.</p>
+      <% else %>
+        <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">No Draft Generated</div>
+        <p class="mt-2 text-sm text-zinc-500">Status: <%= run.status %>.</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-widest text-emerald-400">Verified Runbook Draft</div>
+          <h2 class="mt-1 text-lg font-semibold text-white"><%= draft["title"] %></h2>
+        </div>
+
+        <% if !incident.workspace.demo? %>
+          <%= link_to "Review & Approve Runbook", review_incident_path(incident, run_id: run.id), class: "rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400" %>
+        <% else %>
+          <span class="rounded border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-mono text-[11px] text-zinc-300">
+            Demo Mode · Sign up to approve &amp; publish via /mcp
+          </span>
+        <% end %>
+      </div>
+
+      <% if draft["summary"].present? %>
+        <div>
+          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Summary</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-zinc-200"><%= draft["summary"] %></p>
+        </div>
+      <% end %>
+
+      <% if Array(draft["root_cause_hypotheses"]).any? %>
+        <div class="space-y-2.5">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Root Cause Hypotheses</h3>
+          <% Array(draft["root_cause_hypotheses"]).each_with_index do |hyp, idx| %>
+            <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3.5">
+              <div class="flex items-start justify-between gap-2">
+                <p class="text-sm font-medium text-white"><%= hyp["hypothesis"] %></p>
+                <% if hyp["confidence"].present? %>
+                  <span class="shrink-0 rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-300">
+                    <%= hyp["confidence"] %>
+                  </span>
+                <% end %>
+              </div>
+              <% if hyp["reasoning"].present? %>
+                <p class="mt-1.5 text-xs leading-relaxed text-zinc-400"><%= hyp["reasoning"] %></p>
+              <% end %>
+              <%= render "investigations/citation_chips", citations: citations_for_claim(run, "hypothesis", idx) %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if Array(draft["timeline"]).any? %>
+        <div class="space-y-2.5">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Timeline</h3>
+          <div class="space-y-2">
+            <% Array(draft["timeline"]).each_with_index do |entry, idx| %>
+              <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="shrink-0 font-mono text-xs text-emerald-400"><%= entry["timestamp"] %></span>
+                  <span class="text-sm text-zinc-200"><%= entry["event"] %></span>
+                </div>
+                <%= render "investigations/citation_chips", citations: citations_for_claim(run, "timeline", idx) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% if Array(draft["runbook_steps"]).any? %>
+        <div class="space-y-2.5">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Mitigation &amp; Recovery Steps</h3>
+          <ol class="space-y-2">
+            <% Array(draft["runbook_steps"]).each_with_index do |step, idx| %>
+              <li class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3.5">
+                <div class="text-sm font-medium text-white">
+                  <span class="font-mono text-emerald-400 mr-1.5"><%= idx + 1 %>.</span><%= step["title"] %>
+                </div>
+                <p class="mt-1 text-xs leading-relaxed text-zinc-400"><%= step["instruction"] %></p>
+                <%= render "investigations/citation_chips", citations: citations_for_claim(run, "runbook_step", idx) %>
+              </li>
+            <% end %>
+          </ol>
+        </div>
+      <% end %>
+
+      <% if Array(draft["verification_checks"]).any? %>
+        <div class="space-y-2.5">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Verification Checks</h3>
+          <div class="space-y-2">
+            <% Array(draft["verification_checks"]).each_with_index do |chk, idx| %>
+              <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3">
+                <div class="text-sm font-medium text-zinc-100"><%= chk["check"] %></div>
+                <div class="mt-1 text-xs text-zinc-400"><span class="text-zinc-500">Expected:</span> <%= chk["expected_outcome"] %></div>
+                <%= render "investigations/citation_chips", citations: citations_for_claim(run, "verification_check", idx) %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <% unverified = run.citations.select { |c| !c.verified? } %>
+      <% if unverified.any? %>
+        <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3.5 space-y-1.5">
+          <div class="font-mono text-xs font-semibold text-amber-300">
+            ⚠ <%= unverified.length %> Unverified Citation(s) Flagged for Human Review
+          </div>
+          <% unverified.each do |cit| %>
+            <div class="text-xs text-amber-200/90">
+              <span class="font-mono"><%= cit.locator %></span>: <%= cit.verification_note %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
