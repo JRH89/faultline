@@ -84,7 +84,7 @@
               Copy
             </button>
           </div>
-          <pre data-clipboard-target="source" class="overflow-x-auto font-mono text-xs leading-relaxed text-zinc-200"><code>{
+          <pre data-clipboard-target="source" class="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-zinc-200"><code>{
   "mcpServers": {
     "faultline": {
       "type": "http",
@@ -201,7 +201,7 @@
             <h3 class="text-sm font-semibold text-white">Alert Webhook Intake (<code class="font-mono text-xs text-zinc-300">POST /api/v1/incidents</code>)</h3>
             <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer">Copy</button>
           </div>
-          <pre data-clipboard-target="source" class="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-300"><code>curl -X POST <%= request.base_url %>/api/v1/incidents \
+          <pre data-clipboard-target="source" class="whitespace-pre-wrap break-all rounded-lg bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-300"><code>curl -X POST <%= request.base_url %>/api/v1/incidents \
   -H "Authorization: Bearer flt_live_your_token" \
   -H "Content-Type: application/json" \
   -d '{"title":"500s on /checkout","severity":"sev1","raw_input":"ConnectionTimeoutError","auto_investigate":true}'</code></pre>
