@@ -1,27 +1,27 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: faultline
       POSTGRES_PASSWORD: faultline
-      POSTGRES_DB: faultline_development
-    ports:
-      - "127.0.0.1:5432:5432"
+      POSTGRES_DB: faultline_production
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U faultline -d faultline_development"]
+      test: ["CMD-SHELL", "pg_isready -U faultline -d faultline_production"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   web:
     build: .
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "3000:80"
+      - "${FAULTLINE_BIND_ADDR:-127.0.0.1:3000}:80"
     env_file:
       - .env
     environment:
@@ -31,7 +31,6 @@ services:
       POSTGRES_USER: faultline
       POSTGRES_PASSWORD: faultline
       POSTGRES_DB: faultline_production
-      DATABASE_URL: postgres://faultline:faultline@db:5432/faultline_production
       RAILS_LOG_TO_STDOUT: "true"
       SOLID_QUEUE_IN_PUMA: "false"
     volumes:
@@ -39,6 +38,7 @@ services:
 
   worker:
     build: .
+    restart: unless-stopped
     command: bundle exec bin/jobs
     depends_on:
       db:
@@ -52,7 +52,6 @@ services:
       POSTGRES_USER: faultline
       POSTGRES_PASSWORD: faultline
       POSTGRES_DB: faultline_production
-      DATABASE_URL: postgres://faultline:faultline@db:5432/faultline_production
       RAILS_LOG_TO_STDOUT: "true"
     volumes:
       - repo_storage:/rails/storage
