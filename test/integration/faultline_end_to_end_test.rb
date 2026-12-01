@@ -129,6 +129,8 @@ class FaultlineEndToEndTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "og:image"
     assert_includes response.body, "application/ld+json"
     assert_includes response.body, "https://github.com/jrh89/faultline"
+    assert_includes response.body, "https://codefrontlabs.com"
+    assert_includes response.body, "Codefront Labs"
     assert_includes response.body, "/icon.svg"
 
     get "/sitemap.xml"

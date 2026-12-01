@@ -12,6 +12,11 @@
       "url" => root_url,
       "description" => "AI-native incident investigation and verified runbook platform with two-way Model Context Protocol (MCP) support and deterministic citation verification.",
       "codeRepository" => "https://github.com/jrh89/faultline",
+      "publisher" => {
+        "@type" => "Organization",
+        "name" => "Codefront Labs",
+        "url" => "https://codefrontlabs.com"
+      },
       "offers" => {
         "@type" => "Offer",
         "price" => "0",
@@ -21,62 +26,65 @@
   </script>
 <% end %>
 
-<div class="space-y-20 py-4">
+<div class="space-y-24 py-4">
   <!-- Hero -->
-  <section class="grid gap-10 lg:grid-cols-12 lg:items-center">
-    <div class="space-y-6 lg:col-span-7">
-      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
-        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-        TWO-WAY MCP · DETERMINISTIC CITATION VERIFICATION
-      </div>
+  <section class="relative overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-950 bg-grid-pattern px-6 py-12 sm:px-10 lg:py-16">
+    <div class="pointer-events-none absolute -top-24 left-1/2 h-72 w-[36rem] -translate-x-1/2 rounded-full bg-emerald-500/10 blur-3xl"></div>
 
-      <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:leading-[1.12]">
-        Investigate incidents with evidence.
-        <span class="text-emerald-400">Publish verified runbooks over MCP.</span>
-      </h1>
-
-      <p class="max-w-2xl text-base leading-relaxed text-zinc-400">
-        Faultline runs a bounded, read-only AI agent over your repositories, git commits, logs, and prior runbooks.
-        Every cited file, line range, commit SHA, and log excerpt is deterministically verified in pure Ruby before human approval—then exposed to Claude Code and Cursor over <code class="font-mono text-emerald-300">POST /mcp</code>.
-      </p>
-
-      <div class="flex flex-wrap items-center gap-3 pt-2">
-        <%= link_to "Try Interactive Demo", demo_path, class: "rounded-md bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/10" %>
-        <%= link_to "Create Workspace", new_registration_path, class: "rounded-md border border-zinc-700 bg-zinc-900 px-5 py-2.5 text-sm font-medium text-zinc-100 hover:border-zinc-500" %>
-        <a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="rounded-md px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-zinc-100">
-          View on GitHub &rarr;
-        </a>
-      </div>
-
-      <div class="grid grid-cols-3 gap-4 border-t border-zinc-800/80 pt-5 font-mono text-xs">
-        <div>
-          <div class="text-lg font-semibold text-white">100%</div>
-          <div class="text-zinc-500">Deterministic citation checks</div>
+    <div class="relative grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="space-y-6 lg:col-span-7">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          TWO-WAY MCP · DETERMINISTIC CITATION VERIFICATION
         </div>
-        <div>
-          <div class="text-lg font-semibold text-emerald-400">6/6</div>
-          <div class="text-zinc-500">Eval fixtures passing</div>
-        </div>
-        <div>
-          <div class="text-lg font-semibold text-white">Read-Only</div>
-          <div class="text-zinc-500">Scoped MCP tool boundary</div>
-        </div>
-      </div>
-    </div>
 
-    <!-- MCP Client Snippet Preview -->
-    <div class="lg:col-span-5 space-y-4">
-      <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 p-5 shadow-2xl" data-controller="clipboard">
-        <div class="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3">
-          <div class="flex items-center gap-2 font-mono text-xs text-zinc-400">
-            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
-            claude_desktop_config.json / .mcp.json
+        <h1 class="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:leading-[1.1]">
+          Investigate incidents with evidence.
+          <span class="text-emerald-400">Publish verified runbooks over MCP.</span>
+        </h1>
+
+        <p class="max-w-2xl text-base leading-relaxed text-zinc-300">
+          Faultline runs a bounded, read-only AI agent over your repositories, git commits, logs, and prior runbooks.
+          Every cited file, line range, commit SHA, and log excerpt is deterministically verified in pure Ruby before human approval—then exposed to Claude Code and Cursor over <code class="font-mono text-emerald-300">POST /mcp</code>.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <%= link_to "Try Interactive Demo", demo_path, class: "rounded-md bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/15" %>
+          <%= link_to "Create Workspace", new_registration_path, class: "rounded-md border border-zinc-700 bg-zinc-900 px-5 py-2.5 text-sm font-medium text-zinc-100 hover:border-zinc-500" %>
+          <a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="rounded-md px-4 py-2.5 text-sm font-medium text-zinc-400 hover:text-zinc-100">
+            View on GitHub &rarr;
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 border-t border-zinc-800/90 pt-5 font-mono text-xs">
+          <div>
+            <div class="text-lg font-semibold text-white">100%</div>
+            <div class="text-zinc-400">Pure Ruby citation checks</div>
           </div>
-          <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer">
-            Copy
-          </button>
+          <div>
+            <div class="text-lg font-semibold text-emerald-400">6/6</div>
+            <div class="text-zinc-400">Eval fixtures passing</div>
+          </div>
+          <div>
+            <div class="text-lg font-semibold text-white">Read-Only</div>
+            <div class="text-zinc-400">Scoped MCP tool boundary</div>
+          </div>
         </div>
-        <pre data-clipboard-target="source" class="overflow-x-auto font-mono text-xs leading-relaxed text-zinc-200"><code>{
+      </div>
+
+      <!-- Right: MCP Config + Live Verification Preview -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/90 p-5 shadow-2xl" data-controller="clipboard">
+          <div class="mb-3 flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div class="flex items-center gap-2 font-mono text-xs text-zinc-400">
+              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+              claude_desktop_config.json / .mcp.json
+            </div>
+            <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer">
+              Copy
+            </button>
+          </div>
+          <pre data-clipboard-target="source" class="overflow-x-auto font-mono text-xs leading-relaxed text-zinc-200"><code>{
   "mcpServers": {
     "faultline": {
       "type": "http",
@@ -87,36 +95,39 @@
     }
   }
 }</code></pre>
-        <div class="mt-4 flex flex-wrap gap-2 border-t border-zinc-800 pt-3 font-mono text-[11px] text-zinc-400">
-          <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">list_runbooks</span>
-          <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">search_runbooks</span>
-          <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">get_runbook</span>
-          <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">search_incidents</span>
+          <div class="mt-4 flex flex-wrap gap-2 border-t border-zinc-800 pt-3 font-mono text-[11px] text-zinc-400">
+            <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">list_runbooks</span>
+            <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">search_runbooks</span>
+            <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">get_runbook</span>
+            <span class="rounded bg-zinc-800 px-2 py-0.5 text-emerald-300">search_incidents</span>
+          </div>
         </div>
-      </div>
 
-      <!-- Mini Verification Preview -->
-      <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-2.5">
-        <div class="flex items-center justify-between font-mono text-[11px]">
-          <span class="text-zinc-400">CITATION VERIFIER · PURE RUBY</span>
-          <span class="text-emerald-400">5/5 Verified (100%)</span>
-        </div>
-        <p class="text-xs text-zinc-200">
-          <strong class="text-white">Root Cause:</strong> <code class="font-mono text-zinc-300">WebhookHandler#call</code> removed <code class="font-mono text-zinc-300">ProcessedEventStore</code> idempotency lookup, causing duplicate charges during Stripe retry storms.
-        </p>
-        <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
-          <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · app/services/webhook_handler.rb:7-15</span>
-          <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · git_commit</span>
-          <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · incident_log</span>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 space-y-2.5">
+          <div class="flex items-center justify-between font-mono text-[11px]">
+            <span class="text-zinc-400">CITATION VERIFIER · PURE RUBY</span>
+            <span class="text-emerald-400">5/5 Verified (100%)</span>
+          </div>
+          <p class="text-xs leading-relaxed text-zinc-200">
+            <strong class="text-white">Root Cause:</strong> <code class="font-mono text-zinc-300">WebhookHandler#call</code> removed <code class="font-mono text-zinc-300">ProcessedEventStore</code> idempotency lookup, causing duplicate charges during Stripe retry storms.
+          </p>
+          <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · webhook_handler.rb:7-15</span>
+            <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · git_commit</span>
+            <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">✓ Verified · incident_log</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Architecture Loop -->
-  <section class="space-y-6">
+  <!-- 5-Step Architecture Loop -->
+  <section id="how-it-works" class="scroll-mt-20 space-y-6">
     <div class="flex flex-wrap items-end justify-between gap-2">
-      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">The Faultline Loop</h2>
+      <div>
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Workflow</div>
+        <h2 class="mt-1 text-2xl font-semibold text-white">The Faultline Investigation Loop</h2>
+      </div>
       <span class="font-mono text-xs text-zinc-500">Incident &rarr; MCP Tools &rarr; Verification &rarr; Approval &rarr; Live /mcp</span>
     </div>
     <div class="grid gap-4 md:grid-cols-5">
@@ -127,12 +138,75 @@
         ["04", "Human Approval", "Engineers review flagged citations, edit steps, and approve an immutable RunbookRevision."],
         ["05", "Live MCP Index", "Approved runbooks immediately serve Claude Code, Cursor, and on-call agents over POST /mcp."]
       ].each do |num, title, desc| %>
-        <div class="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 hover:border-zinc-700 transition">
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 hover:border-zinc-700 transition">
           <div class="font-mono text-xs text-emerald-400"><%= num %></div>
           <h3 class="mt-2 text-sm font-semibold text-white"><%= title %></h3>
           <p class="mt-1.5 text-xs leading-relaxed text-zinc-400"><%= desc %></p>
         </div>
       <% end %>
+    </div>
+  </section>
+
+  <!-- Two-Way MCP & Webhook Intake -->
+  <section id="mcp" class="scroll-mt-20 space-y-6">
+    <div>
+      <div class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Two-Way MCP Architecture</div>
+      <h2 class="mt-1 text-2xl font-semibold text-white">MCP Client for Investigation. MCP Server for Knowledge.</h2>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-white">1. Scoped Read-Only MCP Client</h3>
+          <span class="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] text-sky-300">INVESTIGATION</span>
+        </div>
+        <p class="text-xs leading-relaxed text-zinc-400">
+          Every agent step calls read-only MCP tools with 10s per-call timeouts, 12KB output caps, and strict tool allowlists. Connect optional external read-only MCP servers per workspace.
+        </p>
+        <div class="space-y-2 font-mono text-xs">
+          <% [
+            ["search_repo(query, glob?)", "Bounded regex/substring search skipping .git & binaries"],
+            ["read_file(path, start, end)", "Canonicalized path read (max 200 line-numbered lines)"],
+            ["recent_commits(limit?, path?)", "Safe array-arg git log with compact diff excerpts"],
+            ["slice_logs(pattern, ctx?)", "Regex log slicing over raw incident payloads"],
+            ["search_runbooks(query)", "Reuses previously approved workspace runbooks"]
+          ].each do |sig, desc| %>
+            <div class="rounded-lg border border-zinc-800/80 bg-zinc-950/70 px-3 py-2">
+              <div class="text-emerald-300"><%= sig %></div>
+              <div class="mt-0.5 font-sans text-[11px] text-zinc-400"><%= desc %></div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="space-y-6">
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-white">2. Authenticated MCP Server (<code class="font-mono text-emerald-300">POST /mcp</code>)</h3>
+            <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-emerald-300">DISTRIBUTION</span>
+          </div>
+          <p class="text-xs leading-relaxed text-zinc-400">
+            Streamable HTTP JSON-RPC 2.0 endpoint authenticated via SHA-256 hashed bearer tokens (<code class="font-mono text-zinc-200">mcp:read</code>). Strictly scoped to your workspace's <code class="font-mono text-zinc-200">approved</code> runbooks and <code class="font-mono text-zinc-200">resolved</code> incidents.
+          </p>
+          <div class="grid grid-cols-2 gap-2 font-mono text-xs">
+            <div class="rounded border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-emerald-300">list_runbooks</div>
+            <div class="rounded border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-emerald-300">search_runbooks</div>
+            <div class="rounded border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-emerald-300">get_runbook</div>
+            <div class="rounded border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-emerald-300">search_incidents</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-3" data-controller="clipboard">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Alert Webhook Intake (<code class="font-mono text-xs text-zinc-300">POST /api/v1/incidents</code>)</h3>
+            <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 hover:border-zinc-500 cursor-pointer">Copy</button>
+          </div>
+          <pre data-clipboard-target="source" class="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-300"><code>curl -X POST <%= request.base_url %>/api/v1/incidents \
+  -H "Authorization: Bearer flt_live_your_token" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"500s on /checkout","severity":"sev1","raw_input":"ConnectionTimeoutError","auto_investigate":true}'</code></pre>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -159,11 +233,100 @@
     </div>
   </section>
 
+  <!-- Security & Trust Boundaries -->
+  <section id="security" class="scroll-mt-20 space-y-6">
+    <div>
+      <div class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Security &amp; Isolation</div>
+      <h2 class="mt-1 text-2xl font-semibold text-white">Engineered for Production Trust Boundaries</h2>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <% [
+        ["Path Containment", "Every repository read resolves File.realpath and rejects traversal attempts or .git metadata access."],
+        ["Safe Git Execution", "All git operations use array-argument Open3.capture3 with -- option terminators—never shell interpolation."],
+        ["SSRF Protection", "External MCP server URLs resolve DNS and block loopback, private RFC1918, and cloud metadata IPs."],
+        ["Encrypted & Hashed Secrets", "Repo PATs and MCP auth tokens use ActiveRecord Encryption; Faultline bearer tokens store only SHA-256 digests."],
+        ["Approval Boundary", "Agents can only produce drafts. Unapproved investigations and drafts are strictly excluded from POST /mcp."],
+        ["Hash-Chained Audit Log", "Every run, denied tool call, approval, and MCP query is chained with SHA-256 per workspace for tamper detection."]
+      ].each do |title, desc| %>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-2">
+          <h3 class="text-sm font-semibold text-white"><%= title %></h3>
+          <p class="text-xs leading-relaxed text-zinc-400"><%= desc %></p>
+        </div>
+      <% end %>
+    </div>
+  </section>
+
+  <!-- Built-in Eval Suite -->
+  <section id="evals" class="scroll-mt-20 space-y-6">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">AI Engineering Rigor</div>
+        <h2 class="mt-1 text-2xl font-semibold text-white">Built-In Eval Suite (<code class="font-mono text-xl text-emerald-300">bin/eval</code>)</h2>
+      </div>
+      <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+        CI Verified · 6/6 Pass · 100% Citation Verification
+      </span>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
+      <table class="min-w-full divide-y divide-zinc-800 text-left font-mono text-xs">
+        <thead class="bg-zinc-900 text-zinc-400">
+          <tr>
+            <th class="px-4 py-3">Fixture</th>
+            <th class="px-4 py-3">Scenario</th>
+            <th class="px-4 py-3">Root Cause</th>
+            <th class="px-4 py-3">Citations Verified</th>
+            <th class="px-4 py-3">Denied Calls</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+          <% [
+            ["01_duplicate_webhook_charges", "Removed ProcessedEvent idempotency guard", "100%", "5/5 (100%)", "0"],
+            ["02_pg_pool_exhaustion", "PostgreSQL pool shrunk to 3 under 12 threads", "100%", "5/5 (100%)", "0"],
+            ["03_redis_cache_stampede", "Removed Redis with_lock + prior runbook reuse", "100%", "6/6 (100%)", "0"],
+            ["04_jwt_clock_skew_401s", "JWT leeway set to 0 causing ImmatureSignature", "100%", "5/5 (100%)", "0"],
+            ["05_unbounded_job_retry_oom", "Invoice.all.to_a replacing find_each streaming", "100%", "5/5 (100%)", "0"],
+            ["06_n_plus_one_checkout_timeout", "Dropped eager loading causing 1,204 queries", "100%", "5/5 (100%)", "0"]
+          ].each do |slug, desc, rc, cit, denied| %>
+            <tr class="hover:bg-zinc-900/70">
+              <td class="px-4 py-3 text-emerald-300"><%= slug %></td>
+              <td class="px-4 py-3 font-sans text-zinc-300"><%= desc %></td>
+              <td class="px-4 py-3 text-white"><%= rc %></td>
+              <td class="px-4 py-3 text-emerald-400"><%= cit %></td>
+              <td class="px-4 py-3 text-zinc-400"><%= denied %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="space-y-4">
+    <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Frequently Asked Questions</h2>
+    <div class="grid gap-3 md:grid-cols-2">
+      <% [
+        ["Can Faultline run shell commands or modify production code?", "No. Faultline's investigation tools are strictly read-only. Disallowed tool calls are blocked, logged as denied, and recorded in the workspace audit chain."],
+        ["How does deterministic citation verification work?", "Before human review, pure Ruby code checks every cited file path, line range, commit SHA, log line, and runbook quote verbatim against the recorded MCP tool outputs—with zero LLM involvement."],
+        ["Does POST /mcp ever expose unapproved drafts?", "Never. The /mcp endpoint authenticates a scoped workspace token and queries strictly approved runbooks and resolved incidents."],
+        ["Can we self-host Faultline in Docker?", "Yes. The repository includes a production Dockerfile, docker-compose.yml (Rails web, Solid Queue worker, PostgreSQL 16), and .env.example."]
+      ].each do |q, a| %>
+        <details class="group rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium text-white">
+            <span><%= q %></span>
+            <span class="font-mono text-zinc-500 group-open:rotate-45 transition-transform">+</span>
+          </summary>
+          <p class="mt-2.5 text-xs leading-relaxed text-zinc-400"><%= a %></p>
+        </details>
+      <% end %>
+    </div>
+  </section>
+
   <!-- CTA Banner -->
-  <section class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 text-center space-y-4">
-    <h2 class="text-2xl font-semibold text-white">Watch an investigation run in under a second.</h2>
-    <p class="mx-auto max-w-xl text-sm text-zinc-400">
-      Try the zero-friction interactive demo against our bundled <code class="font-mono text-zinc-200">sample_service</code> microservice—real git history, real MCP tools, and real deterministic citation verification with no signup required.
+  <section class="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/10 via-zinc-900/80 to-zinc-950 p-8 text-center space-y-4 sm:p-10">
+    <h2 class="text-2xl font-semibold text-white sm:text-3xl">Watch an investigation run live.</h2>
+    <p class="mx-auto max-w-xl text-sm text-zinc-300">
+      Try the zero-friction interactive demo against our bundled <code class="font-mono text-emerald-300">sample_service</code> microservice—real git history, real MCP tools, and real deterministic citation verification with no signup required.
     </p>
     <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
       <%= link_to "Launch Interactive Demo", demo_path, class: "rounded-md bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
