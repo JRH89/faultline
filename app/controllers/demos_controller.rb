@@ -71,7 +71,7 @@ class DemosController < ApplicationController
   end
 
   def choose_demo_mode
-    return "replay" if ENV["ANTHROPIC_API_KEY"].blank?
+    return "replay" unless Ai::Client.live_configured?
     return "replay" if remaining_live_runs <= 0
 
     increment_live_run_counter!
@@ -87,7 +87,7 @@ class DemosController < ApplicationController
   end
 
   def remaining_live_runs
-    return 0 if ENV["ANTHROPIC_API_KEY"].blank?
+    return 0 unless Ai::Client.live_configured?
 
     used = Rails.cache.read(rate_limit_key).to_i
     [ live_limit_per_hour - used, 0 ].max

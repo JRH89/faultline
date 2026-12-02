@@ -113,7 +113,7 @@ class IncidentsController < ApplicationController
   end
 
   def enqueue_investigation(incident, requested_mode: nil)
-    mode = if requested_mode == "replay" || ENV["ANTHROPIC_API_KEY"].blank?
+    mode = if requested_mode == "replay" || !Ai::Client.live_configured?
       "replay"
     else
       "live"

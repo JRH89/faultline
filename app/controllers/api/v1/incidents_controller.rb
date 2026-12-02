@@ -34,7 +34,7 @@ module Api
 
         run = nil
         if ActiveModel::Type::Boolean.new.cast(params[:auto_investigate])
-          mode = ENV["ANTHROPIC_API_KEY"].present? ? "live" : "replay"
+          mode = Ai::Client.live_configured? ? "live" : "replay"
           run = incident.investigation_runs.create!(status: "queued", mode: mode)
           Investigations::RunJob.perform_later(run.id)
         end

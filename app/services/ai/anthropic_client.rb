@@ -37,13 +37,23 @@ module Ai
 
       request = Net::HTTP::Post.new(API_URL.request_uri)
       request["Content-Type"] = "application/json"
-      request["x-api-key"] = @api_key
-      request["anthropic-version"] = API_VERSION
+      set_authentication_headers(request)
       request.body = JSON.generate(body)
 
       response = http.request(request)
       unless response.is_a?(Net::HTTPSuccess)
-        raise "Anthropic API error (HTTP #{response.code}): #{response.body.to_s.truncate(500)}"
+        error_data = begin
+          JSON.parse(response.body)
+        rescue JSON::ParserError
+          {}
+        end
+        error_type = error_data.dig("error", "type").to_s
+        error_message = error_data.dig("error", "message").to_s
+        credit_exhausted =
+          response.code.to_i == 402 ||
+          %w[billing_error insufficient_quota].include?(error_type) ||
+          error_message.match?(/credit balance is too low|insufficient[_ ]credit|billing|quota/i)
+        raise ProviderError.new("Anthropic API error (HTTP #{response.code}): #{response.body.to_s.truncate(500)}", credit_exhausted: credit_exhausted)
       end
 
       parsed = JSON.parse(response.body)
@@ -65,9 +75,20 @@ module Ai
         tool_calls: tool_uses,
         usage: usage,
         stop_reason: parsed["stop_reason"],
-        provider: "anthropic",
+        provider: provider_name,
         model: @model
       )
+    end
+
+    private
+
+    def set_authentication_headers(request)
+      request["x-api-key"] = @api_key
+      request["anthropic-version"] = API_VERSION
+    end
+
+    def provider_name
+      "anthropic"
     end
   end
 end
