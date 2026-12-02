@@ -52,7 +52,7 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :runbooks, param: :slug, only: %i[index show edit update] do
+  resources :runbooks, param: :slug, only: %i[index show new create edit update] do
     collection do
       get :export_all
     end
@@ -60,6 +60,7 @@ Rails.application.routes.draw do
       get :export
       post :archive
       post :restore
+      post :verify
       post :toggle_share
     end
   end

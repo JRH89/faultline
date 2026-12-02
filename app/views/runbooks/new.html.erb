@@ -1,0 +1,25 @@
+<% content_for :title, "New Runbook — Faultline" %>
+
+<div class="mx-auto max-w-4xl space-y-6">
+  <div>
+    <%= link_to "← Back to Runbooks", runbooks_path, class: "font-mono text-xs text-emerald-400 hover:underline" %>
+    <h1 class="mt-2 text-2xl font-semibold text-white">Author Verified Runbook</h1>
+    <p class="mt-1 text-sm text-zinc-400">Publish a standalone operational runbook directly to your workspace PostgreSQL full-text index and <code class="font-mono text-emerald-300">POST /mcp</code> endpoint.</p>
+  </div>
+
+  <%= form_with url: runbooks_path, method: :post, class: "space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6" do %>
+    <%= render "runbooks/structured_editor",
+      title_value: params[:title],
+      tags_value: params[:tags],
+      summary_value: params[:summary],
+      hypotheses_value: [],
+      timeline_value: [],
+      steps_value: [ { "title" => "", "instruction" => "" } ],
+      checks_value: [ { "check" => "", "expected_outcome" => "" } ] %>
+
+    <div class="flex justify-end gap-3 border-t border-zinc-800 pt-4">
+      <%= link_to "Cancel", runbooks_path, class: "rounded-md border border-zinc-700 px-4 py-2 text-xs text-zinc-300" %>
+      <%= submit_tag "Approve & Publish Runbook", class: "rounded-md bg-emerald-500 px-5 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

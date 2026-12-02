@@ -12,6 +12,17 @@
     </div>
   </div>
 
+  <div class="flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-3 font-mono text-xs">
+    <%= link_to incidents_path(severity: params[:severity], q: params[:q]), class: "rounded-md border px-3 py-1.5 #{params[:status].blank? ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:text-zinc-200'}" do %>
+      All <span class="ml-1 text-zinc-500"><%= @total_incidents_count %></span>
+    <% end %>
+    <% Incident::STATUSES.each do |status| %>
+      <%= link_to incidents_path(status: status, severity: params[:severity], q: params[:q]), class: "rounded-md border px-3 py-1.5 #{params[:status] == status ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-zinc-800 bg-zinc-900/50 text-zinc-400 hover:text-zinc-200'}" do %>
+        <%= status.titleize %> <span class="ml-1 text-zinc-500"><%= @status_counts.fetch(status, 0) %></span>
+      <% end %>
+    <% end %>
+  </div>
+
   <%= form_with url: incidents_path, method: :get, class: "flex flex-wrap items-center gap-3" do %>
     <%= text_field_tag :q, params[:q], placeholder: "Search incidents...", class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
     <%= select_tag :status, options_for_select([["All statuses", ""]] + Incident::STATUSES.map { |s| [s.titleize, s] }, params[:status]), class: "rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-200" %>

@@ -1,5 +1,5 @@
 class RunbooksController < ApplicationController
-  before_action :set_runbook, only: %i[show edit update export archive restore toggle_share]
+  before_action :set_runbook, only: %i[show edit update export archive restore verify toggle_share]
 
   def index
     @runbooks = current_workspace.runbooks.includes(:current_revision, :source_incident).recent
@@ -19,6 +19,31 @@ class RunbooksController < ApplicationController
     @compare_revision = if params[:compare].present?
       @runbook.revisions.find_by(version_number: params[:compare])
     end
+  end
+
+  def new
+    @runbook = current_workspace.runbooks.new
+  end
+
+  def create
+    runbook = Runbooks::ApprovalService.new(
+      workspace: current_workspace,
+      actor: current_user
+    ).call(
+      title: params[:title],
+      tags: params[:tags],
+      summary: params[:summary],
+      timeline: params[:timeline_json],
+      root_cause_hypotheses: params[:hypotheses_json],
+      steps: params[:steps_json],
+      verification_checks: params[:checks_json]
+    )
+
+    redirect_to runbook_path(runbook), notice: "Runbook created and published to workspace MCP index."
+  rescue ActiveRecord::RecordInvalid => e
+    flash.now[:alert] = e.message
+    @runbook = current_workspace.runbooks.new(title: params[:title])
+    render :new, status: :unprocessable_entity
   end
 
   def edit
@@ -102,6 +127,22 @@ class RunbooksController < ApplicationController
       metadata: { slug: @runbook.slug }
     )
     redirect_to runbook_path(@runbook), notice: "Runbook restored to approved status and re-indexed on /mcp."
+  end
+
+  def verify
+    unless @runbook.approved?
+      return redirect_to runbook_path(@runbook), alert: "Only approved runbooks can be marked verified."
+    end
+
+    @runbook.update!(approved_at: Time.current, approved_by: current_user)
+    AuditEvent.record!(
+      workspace: current_workspace,
+      actor: current_user,
+      action: "runbook.verified",
+      resource: @runbook,
+      metadata: { slug: @runbook.slug }
+    )
+    redirect_to runbook_path(@runbook), notice: "Runbook freshness verified today."
   end
 
   def toggle_share

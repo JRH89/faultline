@@ -1,5 +1,6 @@
 class Runbook < ApplicationRecord
   STATUSES = %w[draft approved archived].freeze
+  STALE_AFTER = 90.days
 
   belongs_to :workspace
   belongs_to :source_incident, class_name: "Incident", optional: true
@@ -36,6 +37,10 @@ class Runbook < ApplicationRecord
 
   def approved?
     status == "approved"
+  end
+
+  def stale?
+    approved? && approved_at.present? && approved_at < STALE_AFTER.ago
   end
 
   def publicly_shared?

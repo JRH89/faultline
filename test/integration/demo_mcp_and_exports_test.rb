@@ -70,5 +70,54 @@ class DemoMcpAndExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "45.0s"
     assert_includes response.body, "1/2 incidents resolved"
     assert_not_nil inc_open
+
+    # Quick-filter status tabs render on /incidents
+    get incidents_path
+    assert_response :success
+    assert_includes response.body, "All"
+    assert_includes response.body, "Open"
+    assert_includes response.body, "Resolved"
+  end
+
+  test "manual runbook creation and freshness verification workflow" do
+    post registration_path, params: {
+      workspace_name: "Author Ops",
+      user: {
+        name: "Author SRE",
+        email_address: "author-#{SecureRandom.hex(4)}@ops.dev",
+        password: "password123",
+        password_confirmation: "password123"
+      }
+    }
+    ws = Workspace.find_by!(name: "Author Ops")
+
+    get new_runbook_path
+    assert_response :success
+    assert_includes response.body, "Author Verified Runbook"
+
+    post runbooks_path, params: {
+      title: "Kafka Consumer Lag Recovery",
+      tags: "kafka, lag, sev2",
+      summary: "Scale consumer group replicas and verify partition assignment.",
+      steps_json: [ { "title" => "Scale consumers", "instruction" => "kubectl scale deploy/worker --replicas=8" } ].to_json,
+      checks_json: [ { "check" => "Consumer lag < 100", "expected_outcome" => "Lag draining steadily" } ].to_json
+    }
+    rb = ws.runbooks.find_by!(title: "Kafka Consumer Lag Recovery")
+    assert_redirected_to runbook_path(rb)
+    assert rb.approved?
+    refute rb.stale?
+
+    # Backdate approved_at to simulate a stale runbook (>90 days)
+    rb.update!(approved_at: 120.days.ago)
+    assert rb.stale?
+
+    get runbooks_path
+    assert_response :success
+    assert_includes response.body, "stale &gt;90d"
+
+    post verify_runbook_path(rb)
+    assert_redirected_to runbook_path(rb)
+    refute rb.reload.stale?
+    assert ws.audit_events.exists?(action: "runbook.verified", resource_id: rb.id)
   end
 end

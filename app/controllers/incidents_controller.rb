@@ -3,6 +3,8 @@ class IncidentsController < ApplicationController
 
   def index
     @incidents = filtered_incidents
+    @status_counts = current_workspace.incidents.group(:status).count
+    @total_incidents_count = @status_counts.values.sum
   end
 
   def export
