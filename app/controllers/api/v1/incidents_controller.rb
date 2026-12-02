@@ -4,7 +4,27 @@ module Api
       rate_limit to: 60, within: 1.minute, only: :create, with: -> {
         render json: { error: "Rate limit exceeded" }, status: :too_many_requests
       }
-      before_action :authenticate_api_token!
+      before_action :authenticate_read_token!, only: %i[index show]
+      before_action :authenticate_write_token!, only: %i[create]
+
+      def index
+        scope = @api_token.workspace.incidents.includes(:investigation_runs).recent
+        scope = scope.where(status: params[:status]) if params[:status].present?
+        scope = scope.where(severity: params[:severity]) if params[:severity].present?
+
+        @api_token.touch_last_used!
+        render json: {
+          incidents: scope.limit(50).map { |inc| serialize_incident(inc) }
+        }
+      end
+
+      def show
+        inc = @api_token.workspace.incidents.includes(:investigation_runs).find_by(id: params[:id])
+        return render json: { error: "Incident not found" }, status: :not_found unless inc
+
+        @api_token.touch_last_used!
+        render json: serialize_incident(inc, include_raw: true)
+      end
 
       def create
         workspace = @api_token.workspace
@@ -54,7 +74,7 @@ module Api
 
       private
 
-      def authenticate_api_token!
+      def authenticate_write_token!
         auth_header = request.headers["Authorization"].to_s
         bearer = auth_header.start_with?("Bearer ") ? auth_header.delete_prefix("Bearer ").strip : nil
         @api_token = McpApiToken.authenticate(bearer, required_scope: "incidents:write")
@@ -62,6 +82,37 @@ module Api
         unless @api_token
           render json: { error: "Unauthorized: valid Bearer token with incidents:write scope required" }, status: :unauthorized
         end
+      end
+
+      def authenticate_read_token!
+        auth_header = request.headers["Authorization"].to_s
+        bearer = auth_header.start_with?("Bearer ") ? auth_header.delete_prefix("Bearer ").strip : nil
+        @api_token = McpApiToken.authenticate(bearer, required_scope: "mcp:read")
+
+        unless @api_token
+          render json: { error: "Unauthorized: valid Bearer token with mcp:read scope required" }, status: :unauthorized
+        end
+      end
+
+      def serialize_incident(inc, include_raw: false)
+        latest = inc.latest_run
+        data = {
+          id: inc.id,
+          title: inc.title,
+          severity: inc.severity,
+          status: inc.status,
+          created_at: inc.created_at.utc.iso8601,
+          latest_run: latest ? {
+            id: latest.id,
+            status: latest.status,
+            mode: latest.mode,
+            provider: latest.provider,
+            model: latest.model,
+            verification_summary: latest.verification_summary
+          } : nil
+        }
+        data[:raw_input] = inc.raw_input if include_raw
+        data
       end
     end
   end

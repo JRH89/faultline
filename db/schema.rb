@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -193,7 +193,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
     t.tsvector "search_vector"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "public_share_token"
     t.index ["approved_by_id"], name: "index_runbooks_on_approved_by_id"
+    t.index ["public_share_token"], name: "index_runbooks_on_public_share_token", unique: true
     t.index ["search_vector"], name: "index_runbooks_on_search_vector", using: :gin
     t.index ["source_incident_id"], name: "index_runbooks_on_source_incident_id"
     t.index ["workspace_id", "slug"], name: "index_runbooks_on_workspace_id_and_slug", unique: true

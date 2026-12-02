@@ -13,6 +13,7 @@ module Investigations
       Rules:
       - Inspect logs, repository files, recent git commits, and prior approved runbooks before concluding.
       - Never fabricate file paths, line numbers, commit SHAs, or quotes. Every citation MUST quote verbatim text observed in tool outputs or the raw incident input.
+      - For repo_file citations, quote exact file lines without line numbers or diff prefixes (+ / -). For git_commit citations, quote the exact commit subject or exact diff line returned by recent_commits.
       - When you have gathered sufficient evidence, respond with ONLY a valid JSON object matching this exact schema (no markdown fences):
       {
         "title": "string",

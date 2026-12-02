@@ -33,11 +33,44 @@
   </div>
 
   <% if @runs.many? %>
-    <div class="flex flex-wrap items-center gap-2">
-      <span class="font-mono text-xs text-zinc-500">RUNS:</span>
-      <% @runs.each do |r| %>
-        <%= link_to "##{r.id} (#{r.status})", incident_path(@incident, run_id: r.id), class: "rounded border px-2.5 py-1 font-mono text-xs #{r.id == @active_run&.id ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'}" %>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs text-zinc-500">RUNS:</span>
+        <% @runs.each do |r| %>
+          <%= link_to "##{r.id} (#{r.mode} · #{r.status})", incident_path(@incident, run_id: r.id), class: "rounded border px-2.5 py-1 font-mono text-xs #{r.id == @active_run&.id ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-200' : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'}" %>
+        <% end %>
+      </div>
+      <% other_run = @runs.find { |r| r.id != @active_run&.id } %>
+      <% if other_run && @active_run %>
+        <% if @compare_run %>
+          <%= link_to "Close Comparison", incident_path(@incident, run_id: @active_run.id), class: "font-mono text-xs text-zinc-400 hover:text-white" %>
+        <% else %>
+          <%= link_to "Compare with ##{other_run.id}", incident_path(@incident, run_id: @active_run.id, compare_run_id: other_run.id), class: "rounded border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-mono text-xs text-sky-300 hover:bg-sky-500/20" %>
+        <% end %>
       <% end %>
+    </div>
+  <% end %>
+
+  <% if @compare_run && @active_run %>
+    <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4 space-y-3">
+      <div class="font-mono text-xs text-sky-300">Side-by-Side Run Comparison · #<%= @compare_run.id %> vs #<%= @active_run.id %></div>
+      <div class="grid gap-4 md:grid-cols-2 font-mono text-xs">
+        <% [@compare_run, @active_run].each do |r| %>
+          <div class="rounded-lg border border-zinc-800 bg-zinc-950/80 p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-white">Run #<%= r.id %> (<%= r.mode %>)</span>
+              <span class="text-zinc-400"><%= [r.provider, r.model].compact.join(" / ") %></span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 pt-1 text-[11px] text-zinc-400">
+              <div>Steps: <span class="text-white"><%= r.step_count %></span></div>
+              <div>Verified: <span class="text-emerald-400"><%= r.verification_rate ? "#{r.verification_rate}%" : "—" %></span></div>
+              <div>Cost: <span class="text-white"><%= r.estimated_cost_dollars %></span></div>
+              <div>Latency: <span class="text-white"><%= r.duration_ms %>ms</span></div>
+            </div>
+            <div class="pt-1 font-sans text-xs text-zinc-300"><%= r.draft_payload.to_h["title"].presence || "(no draft)" %></div>
+          </div>
+        <% end %>
+      </div>
     </div>
   <% end %>
 

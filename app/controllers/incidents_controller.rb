@@ -16,6 +16,9 @@ class IncidentsController < ApplicationController
     else
       @incident.investigation_runs.includes(:tool_calls, :citations).order(created_at: :desc, id: :desc).first
     end
+    @compare_run = if params[:compare_run_id].present?
+      @incident.investigation_runs.includes(:citations).find_by(id: params[:compare_run_id])
+    end
   end
 
   def new

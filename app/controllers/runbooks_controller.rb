@@ -1,5 +1,5 @@
 class RunbooksController < ApplicationController
-  before_action :set_runbook, only: %i[show edit update export archive restore]
+  before_action :set_runbook, only: %i[show edit update export archive restore toggle_share]
 
   def index
     @runbooks = current_workspace.runbooks.includes(:current_revision, :source_incident).recent
@@ -102,6 +102,22 @@ class RunbooksController < ApplicationController
       metadata: { slug: @runbook.slug }
     )
     redirect_to runbook_path(@runbook), notice: "Runbook restored to approved status and re-indexed on /mcp."
+  end
+
+  def toggle_share
+    unless @runbook.approved?
+      return redirect_to runbook_path(@runbook), alert: "Only approved runbooks can be publicly shared."
+    end
+
+    if @runbook.publicly_shared?
+      @runbook.disable_public_share!
+      AuditEvent.record!(workspace: current_workspace, actor: current_user, action: "runbook.share_disabled", resource: @runbook)
+      redirect_to runbook_path(@runbook), notice: "Public share link revoked."
+    else
+      @runbook.enable_public_share!
+      AuditEvent.record!(workspace: current_workspace, actor: current_user, action: "runbook.share_enabled", resource: @runbook)
+      redirect_to runbook_path(@runbook), notice: "Read-only public share link enabled."
+    end
   end
 
   private

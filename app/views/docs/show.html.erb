@@ -1,0 +1,155 @@
+<% content_for :title, "Developer Documentation & API Reference — Faultline" %>
+<% content_for :meta_description, "Complete reference for Faultline's Streamable HTTP MCP server (POST /mcp), alert ingestion webhooks (PagerDuty, Sentry, Datadog, Grafana), GitHub push auto-sync, REST API, and bin/eval CLI." %>
+
+<div class="mx-auto max-w-5xl space-y-12 py-4">
+  <div class="space-y-3 border-b border-zinc-800 pb-6">
+    <div class="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-400">Developer Documentation</div>
+    <h1 class="text-3xl font-semibold text-white">Faultline MCP &amp; API Reference</h1>
+    <p class="max-w-3xl text-sm text-zinc-400">
+      Connect Claude Code, Cursor, Claude Desktop, monitoring webhooks, GitHub repositories, and CI pipelines to your Faultline workspace.
+    </p>
+    <div class="flex flex-wrap gap-2 pt-2 font-mono text-xs">
+      <a href="#mcp-server" class="rounded border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300">POST /mcp</a>
+      <a href="#alert-webhooks" class="rounded border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300">Alert Webhooks</a>
+      <a href="#rest-api" class="rounded border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300">REST API v1</a>
+      <a href="#github-sync" class="rounded border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300">GitHub Push Sync</a>
+      <a href="#eval-cli" class="rounded border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300 hover:border-emerald-500/40 hover:text-emerald-300">bin/eval CLI</a>
+    </div>
+  </div>
+
+  <!-- 1. MCP Server -->
+  <section id="mcp-server" class="scroll-mt-20 space-y-4">
+    <h2 class="text-xl font-semibold text-white">1. Streamable HTTP MCP Server (<code class="font-mono text-emerald-300">POST /mcp</code>)</h2>
+    <p class="text-sm text-zinc-400">
+      Faultline implements MCP Streamable HTTP over JSON-RPC 2.0. Authenticate with a Bearer token carrying the <code class="font-mono text-zinc-200">mcp:read</code> scope generated in <%= link_to "Settings", settings_path, class: "text-emerald-400 hover:underline" %>.
+      Queries are strictly scoped to the token's workspace and expose <strong>only</strong> <code class="font-mono text-zinc-200">approved</code> runbooks and <code class="font-mono text-zinc-200">resolved</code> incidents.
+    </p>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3" data-controller="clipboard">
+      <div class="flex items-center justify-between font-mono text-xs text-zinc-400">
+        <span>Claude Code (.mcp.json) / Cursor / Claude Desktop</span>
+        <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 text-zinc-300 cursor-pointer">Copy</button>
+      </div>
+      <pre data-clipboard-target="source" class="whitespace-pre-wrap break-words rounded bg-zinc-950 p-3.5 font-mono text-xs text-zinc-200"><code>{
+  "mcpServers": {
+    "faultline": {
+      "type": "http",
+      "url": "<%= request.base_url %>/mcp",
+      "headers": {
+        "Authorization": "Bearer flt_live_your_token"
+      }
+    }
+  }
+}</code></pre>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
+      <table class="min-w-full divide-y divide-zinc-800 text-left text-xs">
+        <thead class="bg-zinc-900 font-mono text-zinc-400">
+          <tr>
+            <th class="px-4 py-2.5">MCP Tool</th>
+            <th class="px-4 py-2.5">Arguments</th>
+            <th class="px-4 py-2.5">Returns</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">list_runbooks</td>
+            <td class="px-4 py-2.5 font-mono">tag?, limit?</td>
+            <td class="px-4 py-2.5">Approved runbook slugs, titles, tags, and timestamps.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">search_runbooks</td>
+            <td class="px-4 py-2.5 font-mono">query, tag?</td>
+            <td class="px-4 py-2.5">PostgreSQL <code class="font-mono">tsvector</code> ranked full-text matches across approved runbooks.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">get_runbook</td>
+            <td class="px-4 py-2.5 font-mono">slug</td>
+            <td class="px-4 py-2.5">Full approved Markdown, verification checks, and source incident metadata.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">search_incidents</td>
+            <td class="px-4 py-2.5 font-mono">query, severity?</td>
+            <td class="px-4 py-2.5">Resolved workspace incidents linked to their approved runbooks.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. Alert Webhooks -->
+  <section id="alert-webhooks" class="scroll-mt-20 space-y-4">
+    <h2 class="text-xl font-semibold text-white">2. Alert Ingestion Webhooks (<code class="font-mono text-emerald-300">POST /api/v1/incidents</code>)</h2>
+    <p class="text-sm text-zinc-400">
+      Requires a Bearer token with <code class="font-mono text-zinc-200">incidents:write</code> scope. Faultline automatically detects and normalizes payloads from <strong>PagerDuty</strong>, <strong>Sentry</strong>, <strong>Datadog</strong>, <strong>Grafana</strong>, or generic JSON. Pass <code class="font-mono text-zinc-200">"auto_investigate": true</code> to launch the agent immediately.
+    </p>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 space-y-3" data-controller="clipboard">
+      <div class="flex items-center justify-between font-mono text-xs text-zinc-400">
+        <span>Generic Alert Webhook Example</span>
+        <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 text-zinc-300 cursor-pointer">Copy</button>
+      </div>
+      <pre data-clipboard-target="source" class="whitespace-pre-wrap break-all rounded bg-zinc-950 p-3.5 font-mono text-xs text-zinc-200"><code>curl -X POST <%= request.base_url %>/api/v1/incidents \
+  -H "Authorization: Bearer flt_live_your_token" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Checkout 500 spike","severity":"sev1","raw_input":"ActiveRecord::ConnectionTimeoutError pool size=3","auto_investigate":true}'</code></pre>
+    </div>
+  </section>
+
+  <!-- 3. REST Read API -->
+  <section id="rest-api" class="scroll-mt-20 space-y-4">
+    <h2 class="text-xl font-semibold text-white">3. REST Read API (<code class="font-mono text-emerald-300">/api/v1/*</code>)</h2>
+    <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
+      <table class="min-w-full divide-y divide-zinc-800 text-left text-xs">
+        <thead class="bg-zinc-900 font-mono text-zinc-400">
+          <tr>
+            <th class="px-4 py-2.5">Endpoint</th>
+            <th class="px-4 py-2.5">Scope</th>
+            <th class="px-4 py-2.5">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">GET /api/v1/runbooks</td>
+            <td class="px-4 py-2.5 font-mono">mcp:read</td>
+            <td class="px-4 py-2.5">List or search (<code class="font-mono">?q=&amp;tag=</code>) approved runbooks in your workspace.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">GET /api/v1/runbooks/:slug</td>
+            <td class="px-4 py-2.5 font-mono">mcp:read</td>
+            <td class="px-4 py-2.5">Fetch full approved runbook Markdown, steps, and verification checks.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">GET /api/v1/incidents</td>
+            <td class="px-4 py-2.5 font-mono">mcp:read</td>
+            <td class="px-4 py-2.5">List workspace incidents with latest investigation status &amp; verification summary.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2.5 font-mono text-emerald-300">GET /api/v1/incidents/:id</td>
+            <td class="px-4 py-2.5 font-mono">mcp:read</td>
+            <td class="px-4 py-2.5">Fetch a single incident and its latest investigation run telemetry.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. GitHub Push Webhook -->
+  <section id="github-sync" class="scroll-mt-20 space-y-4">
+    <h2 class="text-xl font-semibold text-white">4. GitHub Push Auto-Sync</h2>
+    <p class="text-sm text-zinc-400">
+      Add a GitHub repository in Settings with a Webhook Secret, then point your repository's GitHub Push Webhook to <code class="font-mono text-emerald-300">POST <%= request.base_url %>/api/v1/github_webhooks/:repository_source_id</code>. Faultline verifies <code class="font-mono text-zinc-200">X-Hub-Signature-256</code> with constant-time comparison and immediately queues a shallow git sync on pushes to the default branch.
+    </p>
+  </section>
+
+  <!-- 5. Eval Suite -->
+  <section id="eval-cli" class="scroll-mt-20 space-y-4">
+    <h2 class="text-xl font-semibold text-white">5. Built-In Eval Suite (<code class="font-mono text-emerald-300">bin/eval</code>)</h2>
+    <pre class="rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-mono text-xs text-zinc-200"><code># Zero-cost CI verification against 6 synthetic git + log fixtures
+bin/eval --mode=replay
+
+# Live evaluation against Anthropic Claude / OpenRouter fallback
+ANTHROPIC_API_KEY=... OPENROUTER_API_KEY=... bin/eval --mode=live</code></pre>
+  </section>
+</div>

@@ -74,6 +74,7 @@
               <a href="/#mcp" class="rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white">Two-Way MCP</a>
               <a href="/#security" class="rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white">Security</a>
               <a href="/#evals" class="rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white">Evals</a>
+              <%= link_to "Docs", docs_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
             <% end %>
             <%= link_to "Interactive Demo", demo_path, class: "rounded-md px-3 py-1.5 text-sm font-medium text-emerald-300 hover:bg-emerald-500/10" %>
           </nav>
@@ -199,6 +200,7 @@
           <div class="space-y-2.5">
             <div class="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">Engineering</div>
             <ul class="space-y-2 text-xs text-zinc-400">
+              <li><%= link_to "API & MCP Docs", docs_path, class: "hover:text-white" %></li>
               <li><a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="hover:text-white">GitHub Repository</a></li>
               <li><a href="https://codefrontlabs.com" target="_blank" rel="noopener" class="hover:text-white">Codefront Labs</a></li>
               <li><a href="/sitemap.xml" class="hover:text-white">Sitemap</a></li>

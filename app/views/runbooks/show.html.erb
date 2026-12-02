@@ -85,13 +85,22 @@
           <% end %>
 
           <% if Array(@revision.verification_checks).any? %>
-            <div class="space-y-2">
-              <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Verification Checks</h2>
-              <% Array(@revision.verification_checks).each do |chk| %>
-                <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3">
-                  <div class="text-sm font-medium text-zinc-100"><%= chk["check"] %></div>
-                  <div class="mt-1 text-xs text-zinc-400">Expected: <%= chk["expected_outcome"] %></div>
+            <div class="space-y-2.5" data-controller="checklist" data-checklist-storage-key-value="faultline:rb:<%= @runbook.id %>:v<%= @revision.version_number %>">
+              <div class="flex items-center justify-between">
+                <h2 class="font-mono text-xs uppercase tracking-wider text-zinc-400">Verification Checklist</h2>
+                <div class="flex items-center gap-3 font-mono text-xs">
+                  <span data-checklist-target="progress" class="text-emerald-400"></span>
+                  <button type="button" data-action="checklist#reset" class="text-zinc-500 hover:text-zinc-200 cursor-pointer">Reset</button>
                 </div>
+              </div>
+              <% Array(@revision.verification_checks).each do |chk| %>
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950/70 p-3 hover:border-zinc-700">
+                  <input type="checkbox" data-checklist-target="checkbox" data-action="change->checklist#toggle" class="mt-0.5 rounded border-zinc-700 bg-zinc-900 text-emerald-500">
+                  <div>
+                    <div class="text-sm font-medium text-zinc-100"><%= chk["check"] %></div>
+                    <div class="mt-0.5 text-xs text-zinc-400">Expected: <%= chk["expected_outcome"] %></div>
+                  </div>
+                </label>
               <% end %>
             </div>
           <% end %>
@@ -150,6 +159,24 @@
           <% end %>
         </div>
       </div>
+
+      <% if @runbook.approved? %>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">
+          <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Public Read-Only Share Link</h2>
+          <% if @runbook.publicly_shared? %>
+            <div class="space-y-2" data-controller="clipboard">
+              <div class="rounded border border-emerald-500/30 bg-zinc-950 p-2 font-mono text-[11px] text-emerald-300 break-all" data-clipboard-target="source"><%= shared_runbook_url(@runbook.public_share_token) %></div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2.5 py-1 font-mono text-xs text-zinc-200 cursor-pointer">Copy Link</button>
+                <%= button_to "Revoke Link", toggle_share_runbook_path(@runbook), method: :post, class: "rounded border border-red-500/30 px-2.5 py-1 text-xs text-red-300 cursor-pointer" %>
+              </div>
+            </div>
+          <% else %>
+            <p class="text-xs text-zinc-400">Generate a revocable read-only URL to share this verified runbook with stakeholders.</p>
+            <%= button_to "Enable Public Share Link", toggle_share_runbook_path(@runbook), method: :post, class: "rounded border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer" %>
+          <% end %>
+        </div>
+      <% end %>
 
       <% if @runbook.source_incident %>
         <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-2">

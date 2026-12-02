@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   get "sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }
 
   root "pages#home"
+  get "docs", to: "docs#show", as: :docs
+  get "shared/runbooks/:token", to: "shared_runbooks#show", as: :shared_runbook
 
   # Authentication & Workspaces
   resource :session, only: %i[new create destroy]
@@ -54,6 +56,7 @@ Rails.application.routes.draw do
       get :export
       post :archive
       post :restore
+      post :toggle_share
     end
   end
 
@@ -78,7 +81,8 @@ Rails.application.routes.draw do
   # External Webhook APIs
   namespace :api do
     namespace :v1 do
-      resources :incidents, only: %i[create]
+      resources :incidents, only: %i[index show create]
+      resources :runbooks, param: :slug, only: %i[index show]
       post "github_webhooks/:repository_source_id", to: "github_webhooks#create", as: :github_webhook
     end
   end

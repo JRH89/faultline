@@ -38,6 +38,18 @@ class Runbook < ApplicationRecord
     status == "approved"
   end
 
+  def publicly_shared?
+    approved? && public_share_token.present?
+  end
+
+  def enable_public_share!
+    update!(public_share_token: SecureRandom.urlsafe_base64(20))
+  end
+
+  def disable_public_share!
+    update!(public_share_token: nil)
+  end
+
   def to_param
     slug
   end
