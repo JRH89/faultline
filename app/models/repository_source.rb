@@ -6,6 +6,7 @@ class RepositorySource < ApplicationRecord
   has_many :incidents, dependent: :nullify
 
   encrypts :access_token
+  encrypts :webhook_secret
 
   validates :name, presence: true
   validates :source_type, inclusion: { in: SOURCE_TYPES }

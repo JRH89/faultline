@@ -25,5 +25,19 @@ class AnalyticsController < ApplicationController
 
     @recent_runs = runs_scope.includes(:incident).order(created_at: :desc).limit(12)
     @chain_valid = AuditEvent.verify_chain(current_workspace)
+    @monthly_spend_cents = current_workspace.current_month_spend_cents
+    @monthly_budget_cents = current_workspace.monthly_budget_cents
+    @eval_report = load_latest_eval_report
+  end
+
+  private
+
+  def load_latest_eval_report
+    path = Rails.root.join("evals", "results", "latest.json")
+    return nil unless path.file?
+
+    JSON.parse(File.read(path))
+  rescue JSON::ParserError
+    nil
   end
 end

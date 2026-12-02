@@ -53,6 +53,16 @@ module Runbooks
           }
         )
 
+        Notifications::Dispatcher.dispatch(
+          workspace: @workspace,
+          event: "runbook.approved",
+          payload: {
+            "title" => runbook.title,
+            "slug" => runbook.slug,
+            "version_number" => revision.version_number
+          }
+        )
+
         runbook
       end
     end

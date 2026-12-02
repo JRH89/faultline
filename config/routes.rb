@@ -4,11 +4,13 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
-  # Authentication
+  # Authentication & Workspaces
   resource :session, only: %i[new create destroy]
   resource :registration, only: %i[new create]
   resources :passwords, param: :token, only: %i[new create edit update]
   resource :workspace_switch, only: %i[create]
+  resources :workspaces, only: %i[create update]
+  resources :workspace_memberships, only: %i[destroy]
   resources :workspace_invitations, only: %i[create destroy]
   get "invitations/:token", to: "workspace_invitations#show", as: :accept_invitation_page
   post "invitations/:token/accept", to: "workspace_invitations#accept", as: :accept_workspace_invitation
@@ -35,10 +37,13 @@ Rails.application.routes.draw do
   resources :runbooks, param: :slug, only: %i[index show edit update] do
     member do
       get :export
+      post :archive
+      post :restore
     end
   end
 
   get "settings", to: "settings#show", as: :settings
+  get "settings/audit_export", to: "settings#audit_export", as: :audit_export
   resources :repository_sources, only: %i[create destroy] do
     member do
       post :sync
@@ -46,14 +51,20 @@ Rails.application.routes.draw do
   end
   resources :mcp_server_configs, only: %i[create update destroy]
   resources :mcp_api_tokens, only: %i[create destroy]
+  resources :notification_webhooks, only: %i[create update destroy] do
+    member do
+      post :test_delivery
+    end
+  end
 
   # Two-way MCP Server (Streamable HTTP JSON-RPC 2.0)
   post "mcp", to: "mcp#create"
 
-  # External Webhook Incident Intake API
+  # External Webhook APIs
   namespace :api do
     namespace :v1 do
       resources :incidents, only: %i[create]
+      post "github_webhooks/:repository_source_id", to: "github_webhooks#create", as: :github_webhook
     end
   end
 end

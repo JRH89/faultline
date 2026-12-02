@@ -34,6 +34,6 @@ class RepositorySourcesController < ApplicationController
   private
 
   def repository_source_params
-    params.require(:repository_source).permit(:name, :source_type, :repo_url, :default_branch, :access_token)
+    params.require(:repository_source).permit(:name, :source_type, :repo_url, :default_branch, :access_token, :webhook_secret)
   end
 end

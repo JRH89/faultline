@@ -44,6 +44,27 @@ module Investigations
 
       return if run.cancelled?
 
+      if run.live? && incident.workspace.budget_exceeded?
+        AuditEvent.record!(
+          workspace: incident.workspace,
+          actor_type: "InvestigationRun",
+          actor_id: run.id.to_s,
+          action: "workspace.budget_exceeded",
+          resource: run,
+          metadata: {
+            monthly_budget_cents: incident.workspace.monthly_budget_cents,
+            current_month_spend_cents: incident.workspace.current_month_spend_cents
+          }
+        )
+        run.update!(
+          status: "failed",
+          error_message: "Monthly workspace LLM budget cap reached. Increase the limit in Settings or run in replay mode.",
+          completed_at: Time.current
+        )
+        broadcast_run_header(run)
+        return
+      end
+
       run.update!(status: "running", started_at: Time.current, error_message: nil)
       incident.update!(status: "investigating") unless incident.resolved?
       AuditEvent.record!(
@@ -221,6 +242,18 @@ module Investigations
 
       broadcast_run_header(run)
       broadcast_draft_pane(run)
+
+      Notifications::Dispatcher.dispatch(
+        workspace: incident.workspace,
+        event: "investigation.completed",
+        payload: {
+          "incident_id" => incident.id,
+          "run_id" => run.id,
+          "title" => incident.title,
+          "verified" => verification_summary["verified"],
+          "total" => verification_summary["total"]
+        }
+      )
     rescue StandardError => e
       if defined?(run) && run.present?
         duration_ms = defined?(started_monotonic) ? ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_monotonic) * 1000).round : 0

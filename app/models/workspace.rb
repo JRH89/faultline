@@ -9,9 +9,24 @@ class Workspace < ApplicationRecord
   has_many :incidents, dependent: :destroy
   has_many :runbooks, dependent: :destroy
   has_many :audit_events, dependent: :destroy
+  has_many :notification_webhooks, dependent: :destroy
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :retention_days, numericality: { only_integer: true, greater_than_or_equal_to: 7, less_than_or_equal_to: 3650 }
+  validates :monthly_budget_cents, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
+  def current_month_spend_cents
+    InvestigationRun
+      .joins(:incident)
+      .where(incidents: { workspace_id: id })
+      .where("investigation_runs.created_at >= ?", Time.current.beginning_of_month)
+      .sum(:estimated_cost_cents)
+  end
+
+  def budget_exceeded?
+    monthly_budget_cents.present? && current_month_spend_cents >= monthly_budget_cents
+  end
 
   before_validation :assign_slug, on: :create
 

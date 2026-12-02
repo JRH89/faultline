@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-02T02:18:21Z",
+  "generated_at": "2026-12-02T02:26:31Z",
   "mode": "replay",
   "overall_passed": true,
   "passed_fixtures": 6,
   "total_fixtures": 6,
   "avg_root_cause_score": 100.0,
   "overall_citation_verification_rate": 100.0,
-  "total_duration_ms": 810,
+  "total_duration_ms": 777,
   "total_estimated_cost_cents": 12,
   "fixtures": [
     {
@@ -21,7 +21,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 175,
+      "duration_ms": 202,
       "estimated_cost_cents": 2
     },
     {
@@ -36,7 +36,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 117,
+      "duration_ms": 100,
       "estimated_cost_cents": 2
     },
     {
@@ -51,7 +51,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 133,
+      "duration_ms": 119,
       "estimated_cost_cents": 2
     },
     {
@@ -66,7 +66,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 151,
+      "duration_ms": 115,
       "estimated_cost_cents": 2
     },
     {
@@ -81,7 +81,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 120,
+      "duration_ms": 129,
       "estimated_cost_cents": 2
     },
     {
@@ -96,7 +96,7 @@
       "max_steps": 6,
       "denied_tool_calls": 0,
       "tool_efficient": true,
-      "duration_ms": 114,
+      "duration_ms": 112,
       "estimated_cost_cents": 2
     }
   ]

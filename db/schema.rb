@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -116,6 +116,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.index ["workspace_id"], name: "index_mcp_server_configs_on_workspace_id"
   end
 
+  create_table "notification_webhooks", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.string "name", null: false
+    t.string "webhook_type", default: "slack", null: false
+    t.string "endpoint_url", null: false
+    t.text "signing_secret"
+    t.jsonb "events", default: ["investigation.completed", "runbook.approved"], null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "last_delivered_at"
+    t.text "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workspace_id"], name: "index_notification_webhooks_on_workspace_id"
+  end
+
   create_table "repository_sources", force: :cascade do |t|
     t.bigint "workspace_id", null: false
     t.string "name", null: false
@@ -128,6 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.text "sync_error"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "webhook_secret"
     t.index ["workspace_id"], name: "index_repository_sources_on_workspace_id"
   end
 
@@ -242,6 +258,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
     t.bigint "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "monthly_budget_cents"
+    t.integer "retention_days", default: 90, null: false
     t.index ["demo"], name: "index_workspaces_on_demo"
     t.index ["owner_id"], name: "index_workspaces_on_owner_id"
     t.index ["slug"], name: "index_workspaces_on_slug", unique: true
@@ -256,6 +274,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
   add_foreign_key "investigation_runs", "incidents"
   add_foreign_key "mcp_api_tokens", "workspaces"
   add_foreign_key "mcp_server_configs", "workspaces"
+  add_foreign_key "notification_webhooks", "workspaces"
   add_foreign_key "repository_sources", "workspaces"
   add_foreign_key "runbook_revisions", "investigation_runs"
   add_foreign_key "runbook_revisions", "runbooks"

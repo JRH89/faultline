@@ -4,7 +4,7 @@
   <div class="flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-semibold text-white">AI Engineering &amp; Cost Analytics</h1>
-      <p class="mt-1 text-sm text-zinc-400">Observability across investigation runs, citation verification accuracy, provider usage, and MCP tool efficiency.</p>
+      <p class="mt-1 text-sm text-zinc-400">Observability across investigation runs, citation verification accuracy, provider usage, monthly budget, and MCP tool efficiency.</p>
     </div>
     <span class="rounded border px-3 py-1 font-mono text-xs <%= @chain_valid ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300' %>">
       <%= @chain_valid ? "✓ Audit Chain Valid" : "✗ Audit Chain Tampered" %>
@@ -30,13 +30,19 @@
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
       <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Tokens</div>
       <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= number_with_delimiter(@total_tokens) %></div>
-      <div class="mt-1 font-mono text-[11px] text-zinc-500">Prompt + completion</div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Avg latency <%= @avg_latency_ms %>ms</div>
     </div>
 
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Est. LLM Spend</div>
-      <div class="mt-2 font-mono text-2xl font-semibold text-sky-300"><%= format("$%.4f", @total_cost_cents.to_f / 100.0) %></div>
-      <div class="mt-1 font-mono text-[11px] text-zinc-500">Avg latency <%= @avg_latency_ms %>ms</div>
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Monthly LLM Spend</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-sky-300"><%= format("$%.2f", @monthly_spend_cents.to_f / 100.0) %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">
+        <% if @monthly_budget_cents.present? %>
+          Cap: <%= format("$%.2f", @monthly_budget_cents.to_f / 100.0) %>/mo
+        <% else %>
+          No monthly cap · <%= link_to "Set cap", settings_path, class: "text-emerald-400 hover:underline" %>
+        <% end %>
+      </div>
     </div>
 
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
@@ -122,4 +128,41 @@
       </table>
     </div>
   </div>
+
+  <% if @eval_report %>
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Latest Eval Suite Benchmark (<code class="text-emerald-300">bin/eval</code>)</h2>
+        <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs text-emerald-300">
+          <%= @eval_report["passed_fixtures"] %>/<%= @eval_report["total_fixtures"] %> Passed · <%= @eval_report["overall_citation_verification_rate"] %>% Citations Verified (<%= @eval_report["mode"] %>)
+        </span>
+      </div>
+      <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
+        <table class="min-w-full divide-y divide-zinc-800 text-left font-mono text-xs">
+          <thead class="bg-zinc-900 text-zinc-400">
+            <tr>
+              <th class="px-4 py-2.5">Fixture</th>
+              <th class="px-4 py-2.5">Result</th>
+              <th class="px-4 py-2.5">Root Cause</th>
+              <th class="px-4 py-2.5">Citations</th>
+              <th class="px-4 py-2.5">Steps</th>
+              <th class="px-4 py-2.5">Latency</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+            <% Array(@eval_report["fixtures"]).each do |f| %>
+              <tr>
+                <td class="px-4 py-2.5 text-emerald-300"><%= f["fixture"] %></td>
+                <td class="px-4 py-2.5"><%= f["passed"] ? "PASS" : "FAIL" %></td>
+                <td class="px-4 py-2.5"><%= f["root_cause_score"] %>%</td>
+                <td class="px-4 py-2.5 text-emerald-400"><%= f["verified_citations"] %>/<%= f["total_citations"] %> (<%= f["citation_verification_rate"] %>%)</td>
+                <td class="px-4 py-2.5"><%= f["step_count"] %>/<%= f["max_steps"] %></td>
+                <td class="px-4 py-2.5"><%= f["duration_ms"] %>ms</td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
 </div>

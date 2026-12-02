@@ -20,8 +20,13 @@
       </div>
     </div>
 
-    <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
       <%= link_to "Edit / New Revision", edit_runbook_path(@runbook), class: "rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500" %>
+      <% if @runbook.status == "archived" %>
+        <%= button_to "Restore to /mcp", restore_runbook_path(@runbook), method: :post, class: "rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-300 hover:bg-emerald-500/20 cursor-pointer" %>
+      <% else %>
+        <%= button_to "Archive", archive_runbook_path(@runbook), method: :post, class: "rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-400 hover:text-amber-300 cursor-pointer" %>
+      <% end %>
       <%= link_to "Export Markdown (.md)", export_runbook_path(@runbook), class: "rounded-md bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400" %>
     </div>
   </div>
@@ -91,6 +96,25 @@
             </div>
           <% end %>
 
+          <% if @compare_revision %>
+            <div class="rounded-lg border border-sky-500/30 bg-sky-500/5 p-4 space-y-3">
+              <div class="flex items-center justify-between font-mono text-xs">
+                <span class="text-sky-300">Comparing v<%= @compare_revision.version_number %> vs v<%= @revision.version_number %></span>
+                <%= link_to "Close diff", runbook_path(@runbook, version: @revision.version_number), class: "text-zinc-400 hover:text-white" %>
+              </div>
+              <div class="grid gap-3 md:grid-cols-2">
+                <div>
+                  <div class="font-mono text-[11px] text-zinc-500 mb-1">v<%= @compare_revision.version_number %> (previous)</div>
+                  <pre class="max-h-72 overflow-auto rounded bg-zinc-950 p-3 font-mono text-[11px] text-zinc-400"><%= @compare_revision.markdown_body %></pre>
+                </div>
+                <div>
+                  <div class="font-mono text-[11px] text-emerald-400 mb-1">v<%= @revision.version_number %> (selected)</div>
+                  <pre class="max-h-72 overflow-auto rounded bg-zinc-950 p-3 font-mono text-[11px] text-zinc-200"><%= @revision.markdown_body %></pre>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
           <details class="rounded-lg border border-zinc-800 bg-zinc-950/60">
             <summary class="cursor-pointer px-4 py-2.5 font-mono text-xs text-zinc-400 hover:text-zinc-200">
               Raw Exported Markdown (v<%= @revision.version_number %>)
@@ -107,15 +131,22 @@
         <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Immutable Revisions</h2>
         <div class="space-y-2">
           <% @revisions.each do |rev| %>
-            <%= link_to runbook_path(@runbook, version: rev.version_number), class: "block rounded-lg border p-3 #{rev.id == @revision&.id ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700'}" do %>
-              <div class="flex items-center justify-between font-mono text-xs">
-                <span class="font-semibold text-white">v<%= rev.version_number %></span>
-                <span class="text-zinc-500"><%= rev.approved_at&.strftime("%Y-%m-%d %H:%M") %></span>
-              </div>
-              <div class="mt-1 text-xs text-zinc-400">
-                Approved by <%= rev.approved_by&.name || "System" %>
-              </div>
-            <% end %>
+            <div class="rounded-lg border p-3 <%= rev.id == @revision&.id ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-zinc-800 bg-zinc-950/50 hover:border-zinc-700' %>">
+              <%= link_to runbook_path(@runbook, version: rev.version_number), class: "block" do %>
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span class="font-semibold text-white">v<%= rev.version_number %></span>
+                  <span class="text-zinc-500"><%= rev.approved_at&.strftime("%Y-%m-%d %H:%M") %></span>
+                </div>
+                <div class="mt-1 text-xs text-zinc-400">
+                  Approved by <%= rev.approved_by&.name || "System" %>
+                </div>
+              <% end %>
+              <% if @revision && rev.id != @revision.id %>
+                <div class="mt-2 border-t border-zinc-800/80 pt-1.5">
+                  <%= link_to "Compare with v#{@revision.version_number}", runbook_path(@runbook, version: @revision.version_number, compare: rev.version_number), class: "font-mono text-[11px] text-sky-300 hover:underline" %>
+                </div>
+              <% end %>
+            </div>
           <% end %>
         </div>
       </div>

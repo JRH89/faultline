@@ -1,5 +1,5 @@
 class RunbooksController < ApplicationController
-  before_action :set_runbook, only: %i[show edit update export]
+  before_action :set_runbook, only: %i[show edit update export archive restore]
 
   def index
     @runbooks = current_workspace.runbooks.includes(:current_revision, :source_incident).recent
@@ -15,6 +15,9 @@ class RunbooksController < ApplicationController
       @runbook.revisions.find_by!(version_number: params[:version])
     else
       @runbook.current_revision || @revisions.first
+    end
+    @compare_revision = if params[:compare].present?
+      @runbook.revisions.find_by(version_number: params[:compare])
     end
   end
 
@@ -52,6 +55,30 @@ class RunbooksController < ApplicationController
       type: "text/markdown; charset=utf-8",
       disposition: "attachment"
     )
+  end
+
+  def archive
+    @runbook.update!(status: "archived")
+    AuditEvent.record!(
+      workspace: current_workspace,
+      actor: current_user,
+      action: "runbook.archived",
+      resource: @runbook,
+      metadata: { slug: @runbook.slug }
+    )
+    redirect_to runbook_path(@runbook), notice: "Runbook archived and removed from /mcp index."
+  end
+
+  def restore
+    @runbook.update!(status: "approved")
+    AuditEvent.record!(
+      workspace: current_workspace,
+      actor: current_user,
+      action: "runbook.restored",
+      resource: @runbook,
+      metadata: { slug: @runbook.slug }
+    )
+    redirect_to runbook_path(@runbook), notice: "Runbook restored to approved status and re-indexed on /mcp."
   end
 
   private
