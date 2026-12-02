@@ -43,6 +43,44 @@ class DemosController < ApplicationController
     @incident = @run.incident
   end
 
+  def mcp_preview
+    preset = params[:preset].to_s
+    rpc_request = case preset
+    when "tools_list"
+      { "jsonrpc" => "2.0", "id" => 1, "method" => "tools/list", "params" => {} }
+    when "get_runbook"
+      {
+        "jsonrpc" => "2.0",
+        "id" => 2,
+        "method" => "tools/call",
+        "params" => { "name" => "get_runbook", "arguments" => { "slug" => "redis-cache-stampede-mitigation" } }
+      }
+    else
+      {
+        "jsonrpc" => "2.0",
+        "id" => 3,
+        "method" => "tools/call",
+        "params" => { "name" => "list_runbooks", "arguments" => {} }
+      }
+    end
+
+    actor = DemoMcpActor.new("demo")
+    server = Mcp::KnowledgeServer.new(workspace: @demo_workspace, token: actor)
+    @mcp_preview_request = rpc_request
+    @mcp_preview_response = server.handle(rpc_request)
+    @seeded_incidents = @demo_workspace.incidents.where("(metadata->>'seeded') = 'true'").includes(:investigation_runs, :repository_source).order(:id)
+    @approved_runbooks = @demo_workspace.runbooks.approved.includes(:current_revision).recent
+    @sample_repo = @demo_workspace.repository_sources.find_by(source_type: "bundled_sample")
+    @remaining_live_runs = remaining_live_runs
+    render :show
+  end
+
+  DemoMcpActor = Struct.new(:id) do
+    def touch_last_used!
+      nil
+    end
+  end
+
   private
 
   def load_demo_workspace

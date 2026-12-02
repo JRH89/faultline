@@ -124,11 +124,12 @@
             </div>
           <% end %>
 
-          <details class="rounded-lg border border-zinc-800 bg-zinc-950/60">
-            <summary class="cursor-pointer px-4 py-2.5 font-mono text-xs text-zinc-400 hover:text-zinc-200">
-              Raw Exported Markdown (v<%= @revision.version_number %>)
+          <details class="rounded-lg border border-zinc-800 bg-zinc-950/60" data-controller="clipboard">
+            <summary class="flex cursor-pointer items-center justify-between px-4 py-2.5 font-mono text-xs text-zinc-400 hover:text-zinc-200">
+              <span>Raw Exported Markdown (v<%= @revision.version_number %>)</span>
+              <button type="button" data-action="click->clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 hover:border-emerald-500/50 cursor-pointer">Copy Markdown</button>
             </summary>
-            <pre class="overflow-x-auto border-t border-zinc-800 p-4 font-mono text-xs text-zinc-300"><%= @revision.markdown_body %></pre>
+            <pre data-clipboard-target="source" class="overflow-x-auto border-t border-zinc-800 p-4 font-mono text-xs text-zinc-300"><%= @revision.markdown_body %></pre>
           </details>
         </div>
       <% end %>

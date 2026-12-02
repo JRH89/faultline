@@ -52,6 +52,52 @@
     </div>
   </div>
 
+  <!-- Incident Operations (MTTD, MTTR, Severity Breakdown) -->
+  <div class="grid gap-4 lg:grid-cols-4">
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Avg Time to Draft (MTTD)</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white">
+        <% if @avg_mttd_seconds.nil? %>
+          —
+        <% elsif @avg_mttd_seconds >= 60 %>
+          <%= (@avg_mttd_seconds / 60.0).round(1) %>m
+        <% else %>
+          <%= @avg_mttd_seconds %>s
+        <% end %>
+      </div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Incident created &rarr; verified draft</div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Avg Time to Resolve (MTTR)</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-emerald-400">
+        <% if @avg_mttr_minutes.nil? %>
+          —
+        <% elsif @avg_mttr_minutes >= 60 %>
+          <%= (@avg_mttr_minutes / 60.0).round(1) %>h
+        <% else %>
+          <%= @avg_mttr_minutes %>m
+        <% end %>
+      </div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500"><%= @resolved_incidents_count %>/<%= @total_incidents %> incidents resolved</div>
+    </div>
+
+    <div class="lg:col-span-2 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="flex items-center justify-between">
+        <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Incidents by Severity</div>
+        <%= link_to "Export CSV", export_incidents_path, class: "font-mono text-[11px] text-emerald-400 hover:underline" %>
+      </div>
+      <div class="mt-3 grid grid-cols-4 gap-2">
+        <% @severity_breakdown.each do |severity, count| %>
+          <div class="rounded-lg border border-zinc-800/80 bg-zinc-950/70 px-3 py-2 text-center">
+            <span class="inline-block rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase <%= severity_badge_classes(severity) %>"><%= severity %></span>
+            <div class="mt-1.5 font-mono text-lg font-semibold text-white"><%= count %></div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
   <!-- Provider & Tool Breakdown -->
   <div class="grid gap-6 lg:grid-cols-2">
     <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">

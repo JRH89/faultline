@@ -75,14 +75,29 @@
       <% end %>
     </div>
 
-    <div class="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-3">
-      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Pre-Approved Demo Runbooks</h2>
-      <p class="text-xs text-zinc-400">Indexed in the demo workspace so the agent can demonstrate <code class="font-mono text-emerald-300">search_runbooks</code> reuse.</p>
+    <div class="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+      <div>
+        <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Live MCP Server Preview (<code class="text-emerald-300">POST /mcp</code>)</h2>
+        <p class="mt-1 text-xs text-zinc-400">Query the demo workspace's approved runbooks over JSON-RPC 2.0 right here—no signup required.</p>
+      </div>
       <% @approved_runbooks.each do |rb| %>
         <div class="rounded-lg border border-zinc-800 bg-zinc-950/70 p-3.5">
           <div class="font-mono text-xs text-emerald-400"><%= rb.slug %></div>
           <div class="mt-1 text-sm font-medium text-white"><%= rb.title %></div>
-          <p class="mt-1 text-xs text-zinc-400"><%= rb.current_revision&.summary&.truncate(180) %></p>
+          <p class="mt-1 text-xs text-zinc-400"><%= rb.current_revision&.summary&.truncate(160) %></p>
+        </div>
+      <% end %>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <%= button_to "tools/list", demo_mcp_preview_path(preset: "tools_list"), method: :post, class: "rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 cursor-pointer" %>
+        <%= button_to "list_runbooks", demo_mcp_preview_path(preset: "list_runbooks"), method: :post, class: "rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] text-zinc-200 hover:border-emerald-500/50 hover:text-emerald-300 cursor-pointer" %>
+        <%= button_to "get_runbook", demo_mcp_preview_path(preset: "get_runbook"), method: :post, class: "rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono text-[11px] text-emerald-300 hover:bg-emerald-500/20 cursor-pointer" %>
+      </div>
+
+      <% if @mcp_preview_response %>
+        <div class="space-y-2 border-t border-zinc-800 pt-3">
+          <div class="font-mono text-[10px] uppercase tracking-wider text-emerald-400">Live JSON-RPC 2.0 Response</div>
+          <pre class="max-h-56 overflow-auto rounded bg-zinc-950 p-2.5 font-mono text-[11px] text-zinc-200"><%= JSON.pretty_generate(@mcp_preview_response) %></pre>
         </div>
       <% end %>
     </div>

@@ -27,6 +27,7 @@ Rails.application.routes.draw do
   get "demo", to: "demos#show", as: :demo
   post "demo/incidents", to: "demos#create_incident", as: :demo_incidents
   post "demo/incidents/:id/investigate", to: "demos#investigate", as: :demo_investigate
+  post "demo/mcp_preview", to: "demos#mcp_preview", as: :demo_mcp_preview
   get "demo/runs/:id", to: "demos#run", as: :demo_run
 
   # Authenticated Product App
@@ -37,6 +38,9 @@ Rails.application.routes.draw do
   post "playground/execute", to: "mcp_playgrounds#execute", as: :execute_mcp_playground
 
   resources :incidents, only: %i[index show new create destroy] do
+    collection do
+      get :export
+    end
     resources :incident_comments, only: %i[create destroy]
     member do
       post :investigate

@@ -15,3 +15,18 @@ pre {
   scrollbar-width: thin;
   scrollbar-color: #3f3f46 transparent;
 }
+
+@media print {
+  header, footer, button, form {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+  main * {
+    color: #111827 !important;
+    background: transparent !important;
+    border-color: #d4d4d8 !important;
+  }
+}

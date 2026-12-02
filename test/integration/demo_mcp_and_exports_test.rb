@@ -1,0 +1,74 @@
+require "test_helper"
+
+class DemoMcpAndExportsTest < ActionDispatch::IntegrationTest
+  test "public /demo/mcp_preview executes live JSON-RPC 2.0 MCP calls without authentication" do
+    post demo_mcp_preview_path, params: { preset: "tools_list" }
+    assert_response :success
+    assert_includes response.body, "search_runbooks"
+    assert_includes response.body, "list_runbooks"
+    assert_includes response.body, "get_runbook"
+
+    post demo_mcp_preview_path, params: { preset: "list_runbooks" }
+    assert_response :success
+    assert_includes response.body, "redis-cache-stampede-mitigation"
+
+    post demo_mcp_preview_path, params: { preset: "get_runbook" }
+    assert_response :success
+    assert_includes response.body, "Redis Cache Stampede Mitigation"
+    assert_includes response.body, "with_lock"
+  end
+
+  test "incidents CSV export respects filters, workspace isolation, and formula escaping" do
+    post registration_path, params: {
+      workspace_name: "CSV Ops Alpha",
+      user: {
+        name: "Alpha SRE",
+        email_address: "csv-alpha-#{SecureRandom.hex(4)}@ops.dev",
+        password: "password123",
+        password_confirmation: "password123"
+      }
+    }
+    alpha_ws = Workspace.find_by!(name: "CSV Ops Alpha")
+
+    other_user = User.create!(name: "Beta SRE", email_address: "csv-beta-#{SecureRandom.hex(4)}@ops.dev", password: "password123")
+    beta_ws = Workspace.create!(name: "CSV Ops Beta", owner: other_user)
+    beta_ws.incidents.create!(title: "Secret Beta Incident", severity: "sev1", raw_input: "secret")
+
+    inc_open = alpha_ws.incidents.create!(title: "=SUM(A1:A2) Redis Spike", severity: "sev1", status: "open", raw_input: "err")
+    inc_resolved = alpha_ws.incidents.create!(title: "Resolved Pool Alert", severity: "sev2", status: "resolved", raw_input: "timeout")
+    inc_resolved.investigation_runs.create!(
+      status: "completed",
+      mode: "replay",
+      completed_at: inc_resolved.created_at + 45.seconds,
+      verification_summary: { "total" => 4, "verified" => 4, "rate" => 100.0 }
+    )
+
+    get export_incidents_path
+    assert_response :success
+    assert_equal "text/csv; charset=utf-8", response.content_type
+
+    lines = response.body.lines.map(&:strip)
+    assert_equal 3, lines.size
+    assert_equal "id,title,severity,status,repository,runs_count,latest_verification_rate,created_at,updated_at", lines.first
+    assert_includes response.body, "'=SUM(A1:A2) Redis Spike"
+    assert_includes response.body, "Resolved Pool Alert"
+    refute_includes response.body, "Secret Beta Incident"
+
+    # Filtered CSV export
+    get export_incidents_path(status: "resolved")
+    assert_response :success
+    filtered_lines = response.body.lines.map(&:strip)
+    assert_equal 2, filtered_lines.size
+    assert_includes filtered_lines.second, "#{inc_resolved.id},Resolved Pool Alert,sev2,resolved,,1,100.0%"
+
+    # Analytics renders MTTD, MTTR, and Severity Breakdown cleanly
+    get analytics_path
+    assert_response :success
+    assert_includes response.body, "Avg Time to Draft (MTTD)"
+    assert_includes response.body, "Avg Time to Resolve (MTTR)"
+    assert_includes response.body, "Incidents by Severity"
+    assert_includes response.body, "45.0s"
+    assert_includes response.body, "1/2 incidents resolved"
+    assert_not_nil inc_open
+  end
+end

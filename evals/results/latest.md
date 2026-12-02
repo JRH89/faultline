@@ -1,16 +1,16 @@
 # Faultline Eval Results (`replay`)
 
-- **Generated:** 2026-12-02T02:58:20Z
+- **Generated:** 2026-12-02T03:10:42Z
 - **Result:** PASS (6/6 fixtures)
 - **Avg Root-Cause Match:** 100.0%
 - **Citation Verification Rate:** 100.0% (target >= 95%)
-- **Total Latency:** 847ms | **Est. Cost:** $0.1200
+- **Total Latency:** 814ms | **Est. Cost:** $0.1200
 
 | Fixture | Pass | Root Cause | Citations Verified | Steps | Denied | Latency |
 |---|---:|---:|---:|---:|---:|---:|
-| `01_duplicate_webhook_charges` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 200ms |
-| `02_pg_pool_exhaustion` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 123ms |
-| `03_redis_cache_stampede` | PASS | 100.0% | 6/6 (100.0%) | 3/6 | 0 | 130ms |
-| `04_jwt_clock_skew_401s` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 125ms |
-| `05_unbounded_job_retry_oom` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 123ms |
-| `06_n_plus_one_checkout_timeout` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 146ms |
+| `01_duplicate_webhook_charges` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 206ms |
+| `02_pg_pool_exhaustion` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 116ms |
+| `03_redis_cache_stampede` | PASS | 100.0% | 6/6 (100.0%) | 3/6 | 0 | 121ms |
+| `04_jwt_clock_skew_401s` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 117ms |
+| `05_unbounded_job_retry_oom` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 107ms |
+| `06_n_plus_one_checkout_timeout` | PASS | 100.0% | 5/5 (100.0%) | 3/6 | 0 | 147ms |

@@ -28,6 +28,32 @@ class AnalyticsController < ApplicationController
     @monthly_spend_cents = current_workspace.current_month_spend_cents
     @monthly_budget_cents = current_workspace.monthly_budget_cents
     @eval_report = load_latest_eval_report
+
+    incidents_scope = current_workspace.incidents
+    @total_incidents = incidents_scope.count
+    @resolved_incidents_count = incidents_scope.where(status: "resolved").count
+    severity_counts = incidents_scope.group(:severity).count
+    @severity_breakdown = Incident::SEVERITIES.index_with { |sev| severity_counts.fetch(sev, 0) }
+
+    first_completed = completed_runs.where.not(completed_at: nil).group(:incident_id).minimum(:completed_at)
+    mttd_values = if first_completed.any?
+      incidents_scope.where(id: first_completed.keys).pluck(:id, :created_at).filter_map do |inc_id, created_at|
+        completed_at = first_completed[inc_id]
+        next unless completed_at && created_at
+
+        [ completed_at - created_at, 0.0 ].max
+      end
+    else
+      []
+    end
+    @avg_mttd_seconds = mttd_values.any? ? (mttd_values.sum / mttd_values.length).round(1) : nil
+
+    mttr_values = incidents_scope.where(status: "resolved").pluck(:created_at, :updated_at).filter_map do |created_at, updated_at|
+      next unless created_at && updated_at
+
+      [ (updated_at - created_at) / 60.0, 0.0 ].max
+    end
+    @avg_mttr_minutes = mttr_values.any? ? (mttr_values.sum / mttr_values.length).round(1) : nil
   end
 
   private

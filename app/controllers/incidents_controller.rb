@@ -2,10 +2,32 @@ class IncidentsController < ApplicationController
   before_action :set_incident, only: %i[show investigate cancel_run review approve resolve reopen destroy]
 
   def index
-    @incidents = current_workspace.incidents.includes(:repository_source, :investigation_runs).recent
-    @incidents = @incidents.where(status: params[:status]) if params[:status].present?
-    @incidents = @incidents.where(severity: params[:severity]) if params[:severity].present?
-    @incidents = @incidents.search_full_text(params[:q]) if params[:q].present?
+    @incidents = filtered_incidents
+  end
+
+  def export
+    incidents = filtered_incidents
+    headers = %w[id title severity status repository runs_count latest_verification_rate created_at updated_at]
+    rows = [ format_csv_row(headers) ]
+    incidents.each do |inc|
+      latest = inc.latest_run
+      rows << format_csv_row([
+        inc.id,
+        inc.title,
+        inc.severity,
+        inc.status,
+        inc.repository_source&.name || "",
+        inc.investigation_runs.size,
+        latest&.verification_rate.present? ? "#{latest.verification_rate}%" : "",
+        inc.created_at.utc.iso8601,
+        inc.updated_at.utc.iso8601
+      ])
+    end
+
+    send_data "#{rows.join("\n")}\n",
+      filename: "#{current_workspace.slug}-incidents-#{Date.current.iso8601}.csv",
+      type: "text/csv; charset=utf-8",
+      disposition: "attachment"
   end
 
   def show
@@ -114,6 +136,30 @@ class IncidentsController < ApplicationController
   end
 
   private
+
+  def filtered_incidents
+    scope = current_workspace.incidents.includes(:repository_source, :investigation_runs).recent
+    scope = scope.where(status: params[:status]) if params[:status].present?
+    scope = scope.where(severity: params[:severity]) if params[:severity].present?
+    scope = scope.search_full_text(params[:q]) if params[:q].present?
+    scope
+  end
+
+  def sanitize_csv_cell(value)
+    str = value.to_s
+    str.match?(/\A[=+\-@\t\r]/) ? "'#{str}" : str
+  end
+
+  def format_csv_row(values)
+    values.map do |v|
+      str = sanitize_csv_cell(v)
+      if str.include?(",") || str.include?('"') || str.include?("\n") || str.include?("\r")
+        "\"#{str.gsub('"', '""')}\""
+      else
+        str
+      end
+    end.join(",")
+  end
 
   def set_incident
     @incident = current_workspace.incidents.find(params[:id])
