@@ -146,6 +146,10 @@ class IncidentsController < ApplicationController
   end
 
   def investigate
+    if current_workspace.monthly_run_limit_reached?
+      return redirect_to incident_path(@incident), alert: "Monthly investigation limit reached for the #{current_workspace.plan} plan (#{current_workspace.plan_limits[:monthly_runs]}/mo). Upgrade your workspace plan to continue."
+    end
+
     run = enqueue_investigation(@incident, requested_mode: params[:mode])
     redirect_to incident_path(@incident, run_id: run.id), notice: "Investigation started (#{run.mode} mode)."
   end

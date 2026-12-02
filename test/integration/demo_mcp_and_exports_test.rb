@@ -202,4 +202,34 @@ class DemoMcpAndExportsTest < ActionDispatch::IntegrationTest
   ensure
     ENV["STRIPE_WEBHOOK_SECRET"] = prev_secret
   end
+
+  test "pricing page renders cleanly and opt-in plan limits block excess repos" do
+    get pricing_path
+    assert_response :success
+    assert_includes response.body, "$49"
+    assert_includes response.body, "Self-Hosted"
+
+    post registration_path, params: {
+      workspace_name: "Quota Ops",
+      user: {
+        name: "Quota SRE",
+        email_address: "quota-#{SecureRandom.hex(4)}@ops.dev",
+        password: "password123",
+        password_confirmation: "password123"
+      }
+    }
+    ws = Workspace.find_by!(name: "Quota Ops")
+    ws.repository_sources.create!(name: "repo-1", source_type: "bundled_sample")
+    ws.repository_sources.create!(name: "repo-2", source_type: "bundled_sample")
+
+    prev = ENV["FAULTLINE_ENFORCE_PLANS"]
+    ENV["FAULTLINE_ENFORCE_PLANS"] = "true"
+    assert ws.repo_limit_reached?
+
+    post repository_sources_path, params: { repository_source: { name: "repo-3", source_type: "bundled_sample" } }
+    assert_redirected_to settings_path
+    assert_equal 2, ws.repository_sources.count
+  ensure
+    ENV["FAULTLINE_ENFORCE_PLANS"] = prev
+  end
 end

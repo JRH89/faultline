@@ -1,5 +1,9 @@
 class RepositorySourcesController < ApplicationController
   def create
+    if current_workspace.repo_limit_reached?
+      return redirect_to settings_path, alert: "Repository limit reached for the #{current_workspace.plan} plan (#{current_workspace.plan_limits[:repos]} max). Upgrade your workspace plan to add more."
+    end
+
     source = current_workspace.repository_sources.new(repository_source_params)
     if source.save
       source.sync!

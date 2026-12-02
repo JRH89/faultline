@@ -28,6 +28,18 @@ class Workspace < ApplicationRecord
     PLAN_LIMITS.fetch(plan, PLAN_LIMITS["free"])
   end
 
+  def enforce_plans?
+    ENV["FAULTLINE_ENFORCE_PLANS"] == "true" && !demo?
+  end
+
+  def repo_limit_reached?
+    enforce_plans? && repository_sources.count >= plan_limits[:repos]
+  end
+
+  def monthly_run_limit_reached?
+    enforce_plans? && current_month_runs_count >= plan_limits[:monthly_runs]
+  end
+
   def current_month_runs_count
     InvestigationRun
       .joins(:incident)

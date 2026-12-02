@@ -4,6 +4,7 @@ Rails.application.routes.draw do
 
   root "pages#home"
   get "docs", to: "docs#show", as: :docs
+  get "pricing", to: "pages#pricing", as: :pricing
   get "shared/runbooks/:token", to: "shared_runbooks#show", as: :shared_runbook
 
   # Authentication & Workspaces

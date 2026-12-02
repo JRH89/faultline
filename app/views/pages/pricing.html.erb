@@ -1,0 +1,89 @@
+<% content_for :title, "Pricing — Faultline" %>
+<% content_for :meta_description, "Simple pricing for AI-native incident investigation and verified MCP runbooks. Free tier, Pro team plan, or self-host open source with Docker." %>
+
+<div class="mx-auto max-w-5xl space-y-12 py-6">
+  <div class="text-center space-y-3">
+    <span class="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+      Transparent Pricing · Open-Source Self-Hostable
+    </span>
+    <h1 class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+      Start investigating in minutes.<br class="hidden sm:inline"> Scale with your on-call team.
+    </h1>
+    <p class="mx-auto max-w-2xl text-sm text-zinc-400">
+      Every tier includes deterministic Ruby citation verification, immutable runbook revisions, hash-chained audit logs, and an authenticated Streamable HTTP <code class="font-mono text-emerald-300">POST /mcp</code> server.
+    </p>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-3">
+    <!-- Free -->
+    <div class="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
+      <div class="space-y-4">
+        <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">Free</div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-4xl font-semibold text-white">$0</span>
+          <span class="text-xs text-zinc-500">/ month</span>
+        </div>
+        <p class="text-xs text-zinc-400">For solo engineers and small teams testing verified MCP runbooks.</p>
+        <ul class="space-y-2.5 border-t border-zinc-800 pt-4 text-xs text-zinc-300">
+          <li>✓ Up to <strong class="text-white">2 repositories</strong></li>
+          <li>✓ <strong class="text-white">25 investigations</strong> / month</li>
+          <li>✓ Up to <strong class="text-white">3 team members</strong></li>
+          <li>✓ 1 external read-only MCP server</li>
+          <li>✓ Full <code class="font-mono text-emerald-300">POST /mcp</code> &amp; REST v1 API</li>
+          <li>✓ Unlimited approved runbooks &amp; CSV/MD exports</li>
+        </ul>
+      </div>
+      <%= link_to "Get Started Free", new_registration_path, class: "block rounded-md border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-zinc-700" %>
+    </div>
+
+    <!-- Pro -->
+    <div class="flex flex-col justify-between rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-6 space-y-6">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-widest text-emerald-300">Pro</span>
+          <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">MOST POPULAR</span>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-4xl font-semibold text-white">$49</span>
+          <span class="text-xs text-zinc-400">/ workspace / month</span>
+        </div>
+        <p class="text-xs text-zinc-300">For engineering and SRE teams running production incident response.</p>
+        <ul class="space-y-2.5 border-t border-emerald-500/20 pt-4 text-xs text-zinc-200">
+          <li>✓ Up to <strong class="text-white">15 repositories</strong> with GitHub push auto-sync</li>
+          <li>✓ <strong class="text-white">250 investigations</strong> / month</li>
+          <li>✓ Up to <strong class="text-white">20 team members</strong></li>
+          <li>✓ 10 external read-only MCP servers</li>
+          <li>✓ PagerDuty, Sentry, Datadog &amp; Grafana webhooks</li>
+          <li>✓ Slack/Discord notifications + monthly LLM budget caps</li>
+        </ul>
+      </div>
+      <% if authenticated? && ENV["STRIPE_PRO_PAYMENT_LINK"].present? %>
+        <%= link_to "Upgrade Workspace to Pro", "#{ENV['STRIPE_PRO_PAYMENT_LINK']}?client_reference_id=#{current_workspace.id}", target: "_blank", rel: "noopener", class: "block rounded-md bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
+      <% else %>
+        <%= link_to "Start Free, Upgrade Anytime", new_registration_path, class: "block rounded-md bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
+      <% end %>
+    </div>
+
+    <!-- Self-Hosted / Enterprise -->
+    <div class="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
+      <div class="space-y-4">
+        <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">Self-Hosted</div>
+        <div class="flex items-baseline gap-1">
+          <span class="text-4xl font-semibold text-white">Open Source</span>
+        </div>
+        <p class="text-xs text-zinc-400">Run Faultline inside your own VPC or home lab with Docker Compose and your own API keys.</p>
+        <ul class="space-y-2.5 border-t border-zinc-800 pt-4 text-xs text-zinc-300">
+          <li>✓ <strong class="text-white">Unlimited</strong> repositories &amp; workspaces</li>
+          <li>✓ <strong class="text-white">Unlimited</strong> investigations (BYO Anthropic / OpenRouter key)</li>
+          <li>✓ <strong class="text-white">Unlimited</strong> team members &amp; MCP tokens</li>
+          <li>✓ Data never leaves your infrastructure</li>
+          <li>✓ Automated <code class="font-mono text-zinc-200">bin/backup_db</code> &amp; hash-chained audit export</li>
+          <li>✓ Full MIT-licensed Rails 8 + PostgreSQL 16 source</li>
+        </ul>
+      </div>
+      <a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="block rounded-md border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-center text-sm font-semibold text-zinc-200 hover:border-zinc-500 hover:text-white">
+        Self-Host on GitHub &rarr;
+      </a>
+    </div>
+  </div>
+</div>
