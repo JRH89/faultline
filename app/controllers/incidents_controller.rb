@@ -1,5 +1,5 @@
 class IncidentsController < ApplicationController
-  before_action :set_incident, only: %i[show investigate cancel_run review approve]
+  before_action :set_incident, only: %i[show investigate cancel_run review approve resolve reopen destroy]
 
   def index
     @incidents = current_workspace.incidents.includes(:repository_source, :investigation_runs).recent
@@ -10,6 +10,7 @@ class IncidentsController < ApplicationController
 
   def show
     @runs = @incident.investigation_runs.order(created_at: :desc)
+    @comments = @incident.incident_comments.includes(:user)
     @active_run = if params[:run_id].present?
       @incident.investigation_runs.includes(:tool_calls, :citations).find(params[:run_id])
     else
@@ -88,6 +89,25 @@ class IncidentsController < ApplicationController
     redirect_to runbook_path(runbook), notice: "Runbook approved and published to workspace MCP index."
   rescue ActiveRecord::RecordInvalid => e
     redirect_to review_incident_path(@incident, run_id: @run&.id), alert: e.message
+  end
+
+  def resolve
+    @incident.update!(status: "resolved")
+    AuditEvent.record!(workspace: current_workspace, actor: current_user, action: "incident.resolved", resource: @incident)
+    redirect_to incident_path(@incident), notice: "Incident marked as resolved."
+  end
+
+  def reopen
+    @incident.update!(status: "open")
+    AuditEvent.record!(workspace: current_workspace, actor: current_user, action: "incident.reopened", resource: @incident)
+    redirect_to incident_path(@incident), notice: "Incident reopened."
+  end
+
+  def destroy
+    title = @incident.title
+    @incident.destroy!
+    AuditEvent.record!(workspace: current_workspace, actor: current_user, action: "incident.deleted", metadata: { title: title })
+    redirect_to incidents_path, notice: "Incident '#{title}' deleted."
   end
 
   private

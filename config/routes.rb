@@ -30,13 +30,19 @@ Rails.application.routes.draw do
   # Authenticated Product App
   get "dashboard", to: "dashboard#show", as: :dashboard
   get "analytics", to: "analytics#show", as: :analytics
+  get "search", to: "search#index", as: :search
+  get "playground", to: "mcp_playgrounds#show", as: :mcp_playground
+  post "playground/execute", to: "mcp_playgrounds#execute", as: :execute_mcp_playground
 
-  resources :incidents, only: %i[index show new create] do
+  resources :incidents, only: %i[index show new create destroy] do
+    resources :incident_comments, only: %i[create destroy]
     member do
       post :investigate
       post :cancel_run
       get :review
       post :approve
+      post :resolve
+      post :reopen
     end
   end
 

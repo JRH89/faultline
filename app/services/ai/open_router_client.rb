@@ -5,7 +5,7 @@ module Ai
   class OpenRouterClient < Client
     API_URL = URI("https://openrouter.ai/api/v1/chat/completions").freeze
     TIMEOUT_SECONDS = 45
-    DEFAULT_MODEL = "anthropic/claude-sonnet-4".freeze
+    DEFAULT_MODEL = "anthropic/claude-sonnet-5.5".freeze
 
     def initialize(api_key:, model: nil)
       @api_key = api_key

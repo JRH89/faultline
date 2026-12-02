@@ -6,6 +6,7 @@ class Incident < ApplicationRecord
   belongs_to :repository_source, optional: true
   belongs_to :created_by, class_name: "User", optional: true
   has_many :investigation_runs, dependent: :destroy
+  has_many :incident_comments, -> { order(created_at: :asc) }, dependent: :destroy
   has_many :runbooks, foreign_key: :source_incident_id, dependent: :nullify
 
   validates :title, presence: true

@@ -46,7 +46,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200" data-controller="citation-jump">
+  <body class="flex min-h-screen flex-col bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200" data-controller="citation-jump<%= authenticated? ? ' command-palette' : '' %>">
     <header class="sticky top-0 z-40 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur" data-controller="mobile-menu">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <div class="flex items-center gap-6">
@@ -66,6 +66,7 @@
               <%= link_to "Dashboard", dashboard_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Incidents", incidents_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Runbooks", runbooks_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
+              <%= link_to "Playground", mcp_playground_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Analytics", analytics_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Settings", settings_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
             <% else %>
@@ -80,6 +81,10 @@
 
         <div class="flex items-center gap-2.5">
           <% if authenticated? %>
+            <button type="button" data-action="command-palette#open" class="hidden items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-400 hover:border-zinc-700 hover:text-zinc-200 lg:inline-flex cursor-pointer">
+              <span>Search</span>
+              <kbd class="rounded bg-zinc-800 px-1 text-[10px] text-zinc-400">⌘K</kbd>
+            </button>
             <% user_workspaces = current_user.workspaces.order(:name) %>
             <% if user_workspaces.many? %>
               <%= form_with url: workspace_switch_path, method: :post, class: "hidden sm:inline-block" do %>
@@ -210,5 +215,18 @@
         </div>
       </div>
     </footer>
+
+    <% if authenticated? %>
+      <div data-command-palette-target="modal" data-action="click->command-palette#backdropClick" class="fixed inset-0 z-50 hidden flex items-start justify-center bg-black/70 px-4 pt-24 backdrop-blur-sm">
+        <div class="w-full max-w-lg overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-2xl">
+          <div class="flex items-center gap-2 border-b border-zinc-800 px-4 py-3">
+            <span class="font-mono text-xs text-emerald-400">&gt;</span>
+            <input type="text" data-command-palette-target="input" data-action="input->command-palette#search" placeholder="Search workspace incidents and runbooks..." class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none">
+            <button type="button" data-action="command-palette#close" class="rounded border border-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 hover:text-white cursor-pointer">ESC</button>
+          </div>
+          <div data-command-palette-target="results" class="max-h-80 overflow-y-auto p-2"></div>
+        </div>
+      </div>
+    <% end %>
   </body>
 </html>

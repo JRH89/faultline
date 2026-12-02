@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,6 +45,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000003) do
     t.index ["investigation_run_id", "claim_type", "claim_index"], name: "index_citations_on_run_and_claim"
     t.index ["investigation_run_id"], name: "index_citations_on_investigation_run_id"
     t.index ["tool_call_id"], name: "index_citations_on_tool_call_id"
+  end
+
+  create_table "incident_comments", force: :cascade do |t|
+    t.bigint "incident_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["incident_id", "created_at"], name: "index_incident_comments_on_incident_id_and_created_at"
+    t.index ["incident_id"], name: "index_incident_comments_on_incident_id"
+    t.index ["user_id"], name: "index_incident_comments_on_user_id"
   end
 
   create_table "incidents", force: :cascade do |t|
@@ -268,6 +279,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000003) do
   add_foreign_key "audit_events", "workspaces"
   add_foreign_key "citations", "investigation_runs"
   add_foreign_key "citations", "tool_calls"
+  add_foreign_key "incident_comments", "incidents"
+  add_foreign_key "incident_comments", "users"
   add_foreign_key "incidents", "repository_sources"
   add_foreign_key "incidents", "users", column: "created_by_id"
   add_foreign_key "incidents", "workspaces"

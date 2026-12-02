@@ -1,0 +1,80 @@
+<% content_for :title, "MCP Playground — Faultline" %>
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">MCP Server Playground</h1>
+      <p class="mt-1 text-sm text-zinc-400">
+        Test live JSON-RPC 2.0 requests against <code class="font-mono text-emerald-300">Mcp::KnowledgeServer</code> for <strong><%= current_workspace.name %></strong>—see exactly what Claude Code and Cursor receive over <code class="font-mono text-zinc-200">POST /mcp</code> (approved runbooks &amp; resolved incidents only).
+      </p>
+    </div>
+    <%= link_to "Manage MCP Tokens", settings_path, class: "rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500" %>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-5 rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-4">
+      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Build JSON-RPC 2.0 Request</h2>
+      <%= form_with url: execute_mcp_playground_path, method: :post, class: "space-y-4" do %>
+        <div>
+          <label class="block text-xs text-zinc-400">JSON-RPC Method</label>
+          <%= select_tag :rpc_method, options_for_select([
+            ["tools/call", "tools/call"],
+            ["tools/list", "tools/list"],
+            ["initialize", "initialize"],
+            ["ping", "ping"]
+          ], @method_name), class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white" %>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400">Tool Name (for tools/call)</label>
+          <%= select_tag :tool_name, options_for_select([
+            ["list_runbooks", "list_runbooks"],
+            ["search_runbooks", "search_runbooks"],
+            ["get_runbook", "get_runbook"],
+            ["search_incidents", "search_incidents"]
+          ], @tool_name), class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-emerald-300" %>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400">Tool Arguments (JSON)</label>
+          <%= text_area_tag :arguments_json, @arguments_json, rows: 4, placeholder: '{"query": "redis"}', class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none" %>
+        </div>
+
+        <%= submit_tag "Execute MCP Request", class: "w-full rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <% end %>
+
+      <% if @approved_runbooks.any? %>
+        <div class="border-t border-zinc-800 pt-3 space-y-1.5">
+          <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Approved Slugs in This Workspace</div>
+          <div class="flex flex-wrap gap-1.5">
+            <% @approved_runbooks.each do |rb| %>
+              <code class="rounded bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-emerald-300"><%= rb.slug %></code>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="lg:col-span-7 space-y-4">
+      <% if @rpc_response %>
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">
+          <div class="font-mono text-xs uppercase tracking-wider text-zinc-400">Request Sent</div>
+          <pre class="overflow-x-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-zinc-300"><%= JSON.pretty_generate(@rpc_request) %></pre>
+        </div>
+
+        <div class="rounded-xl border border-emerald-500/25 bg-zinc-900/50 p-5 space-y-3">
+          <div class="flex items-center justify-between font-mono text-xs">
+            <span class="uppercase tracking-wider text-emerald-400">JSON-RPC 2.0 Response</span>
+            <span class="text-zinc-500">Tenant: <%= current_workspace.slug %></span>
+          </div>
+          <pre class="max-h-[32rem] overflow-auto rounded-lg bg-zinc-950 p-3 font-mono text-xs text-zinc-200"><%= JSON.pretty_generate(@rpc_response) %></pre>
+        </div>
+      <% else %>
+        <div class="rounded-xl border border-dashed border-zinc-800 p-12 text-center space-y-2">
+          <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">Ready to Query</div>
+          <p class="text-sm text-zinc-500">Select an MCP method or tool on the left and click <strong>Execute MCP Request</strong> to inspect the live JSON-RPC 2.0 response.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
