@@ -1,5 +1,5 @@
 class IncidentsController < ApplicationController
-  before_action :set_incident, only: %i[show investigate cancel_run review approve resolve reopen destroy]
+  before_action :set_incident, only: %i[show export_postmortem investigate cancel_run review approve resolve reopen destroy]
 
   def index
     @incidents = filtered_incidents
@@ -43,6 +43,76 @@ class IncidentsController < ApplicationController
     @compare_run = if params[:compare_run_id].present?
       @incident.investigation_runs.includes(:citations).find_by(id: params[:compare_run_id])
     end
+  end
+
+  def export_postmortem
+    run = @incident.investigation_runs.includes(:citations).order(created_at: :desc, id: :desc).first
+    comments = @incident.incident_comments.includes(:user).order(created_at: :asc)
+    draft = run&.draft_payload || {}
+
+    lines = [
+      "# Postmortem: #{@incident.title}",
+      "",
+      "- **Severity:** #{@incident.severity.upcase}",
+      "- **Status:** #{@incident.status}",
+      "- **Repository:** #{@incident.repository_source&.name || 'None'}",
+      "- **Created:** #{@incident.created_at.utc.iso8601}",
+      "- **Updated:** #{@incident.updated_at.utc.iso8601}"
+    ]
+    if run&.verification_rate.present?
+      lines << "- **Citation Verification:** #{run.verification_rate}% (#{run.verification_summary['verified']}/#{run.verification_summary['total']} verified)"
+    end
+    lines << ""
+
+    if draft["summary"].present?
+      lines << "## Summary"
+      lines << ""
+      lines << draft["summary"].to_s.strip
+      lines << ""
+    end
+
+    if Array(draft["root_cause_hypotheses"]).any?
+      lines << "## Root Cause Hypotheses"
+      lines << ""
+      Array(draft["root_cause_hypotheses"]).each do |h|
+        lines << "- **#{h['hypothesis']}** (`#{h['confidence'] || 'medium'}` confidence)"
+        lines << "  - #{h['reasoning']}" if h["reasoning"].present?
+      end
+      lines << ""
+    end
+
+    if Array(draft["timeline"]).any?
+      lines << "## Timeline"
+      lines << ""
+      Array(draft["timeline"]).each do |t|
+        lines << "- **#{t['timestamp']}:** #{t['event']}"
+      end
+      lines << ""
+    end
+
+    if run && run.citations.any?
+      lines << "## Verified Evidence Citations"
+      lines << ""
+      run.citations.each do |c|
+        badge = c.verified? ? "VERIFIED" : "UNVERIFIED"
+        lines << "- [#{badge}] `#{c.source_type}` — `#{c.locator}`"
+      end
+      lines << ""
+    end
+
+    if comments.any?
+      lines << "## On-Call Notes"
+      lines << ""
+      comments.each do |comment|
+        lines << "- **#{comment.user&.name || 'Responder'}** (#{comment.created_at.utc.strftime('%Y-%m-%d %H:%M UTC')}): #{comment.body}"
+      end
+      lines << ""
+    end
+
+    send_data "#{lines.join("\n")}\n",
+      filename: "postmortem-#{@incident.id}-#{@incident.title.parameterize.truncate(40, omission: '')}.md",
+      type: "text/markdown; charset=utf-8",
+      disposition: "attachment"
   end
 
   def new

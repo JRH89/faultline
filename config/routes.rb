@@ -43,6 +43,7 @@ Rails.application.routes.draw do
     end
     resources :incident_comments, only: %i[create destroy]
     member do
+      get :export_postmortem
       post :investigate
       post :cancel_run
       get :review
@@ -86,6 +87,7 @@ Rails.application.routes.draw do
   # External Webhook APIs
   namespace :api do
     namespace :v1 do
+      get :health, to: "health#show"
       resources :incidents, only: %i[index show create]
       resources :runbooks, param: :slug, only: %i[index show]
       post "github_webhooks/:repository_source_id", to: "github_webhooks#create", as: :github_webhook

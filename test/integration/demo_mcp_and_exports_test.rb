@@ -120,4 +120,31 @@ class DemoMcpAndExportsTest < ActionDispatch::IntegrationTest
     refute rb.reload.stale?
     assert ws.audit_events.exists?(action: "runbook.verified", resource_id: rb.id)
   end
+
+  test "health endpoint and incident markdown postmortem export work cleanly" do
+    get api_v1_health_path
+    assert_response :success
+    body = JSON.parse(response.body)
+    assert_equal "ok", body["status"]
+    assert_equal "ok", body["database"]
+
+    post registration_path, params: {
+      workspace_name: "Postmortem Ops",
+      user: {
+        name: "PM SRE",
+        email_address: "pm-#{SecureRandom.hex(4)}@ops.dev",
+        password: "password123",
+        password_confirmation: "password123"
+      }
+    }
+    ws = Workspace.find_by!(name: "Postmortem Ops")
+    inc = ws.incidents.create!(title: "API Gateway 502 Spike", severity: "sev1", status: "resolved", raw_input: "502 bad gateway")
+    inc.incident_comments.create!(user: ws.owner, body: "Rolled back ingress config.")
+
+    get export_postmortem_incident_path(inc)
+    assert_response :success
+    assert_equal "text/markdown; charset=utf-8", response.content_type
+    assert_includes response.body, "# Postmortem: API Gateway 502 Spike"
+    assert_includes response.body, "Rolled back ingress config."
+  end
 end
