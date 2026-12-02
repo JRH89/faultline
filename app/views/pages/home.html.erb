@@ -41,8 +41,7 @@
       </h1>
 
       <p class="max-w-2xl text-base leading-relaxed text-zinc-400">
-        Faultline runs a bounded, read-only AI agent over your repositories, git commits, logs, and prior runbooks.
-        Every cited file, line range, commit SHA, and log excerpt is deterministically verified in pure Ruby before human approval—then exposed to Claude Code and Cursor over <code class="font-mono text-emerald-300">POST /mcp</code>.
+        Paste an incident log. Faultline investigates your repo and git history, checks every cited line and commit against real files, and turns approved fixes into runbooks your team—and Claude Code or Cursor—can query over <code class="font-mono text-emerald-300">POST /mcp</code>.
       </p>
 
       <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -55,12 +54,12 @@
 
       <div class="grid grid-cols-3 gap-4 border-t border-zinc-800/80 pt-5 font-mono text-xs">
         <div>
-          <div class="text-lg font-semibold text-white">100%</div>
-          <div class="text-zinc-500">Pure Ruby citation checks</div>
+          <div class="text-lg font-semibold text-white">Verified</div>
+          <div class="text-zinc-500">Every file, line &amp; commit checked</div>
         </div>
         <div>
-          <div class="text-lg font-semibold text-emerald-400">6/6</div>
-          <div class="text-zinc-500">Eval fixtures passing</div>
+          <div class="text-lg font-semibold text-emerald-400">Human-Gated</div>
+          <div class="text-zinc-500">Drafts never leak to MCP</div>
         </div>
         <div>
           <div class="text-lg font-semibold text-white">Read-Only</div>
