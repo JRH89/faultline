@@ -1,0 +1,8 @@
+Hi,
+
+<%= @invitation.invited_by&.name || "A teammate" %> invited you to join the "<%= @workspace.name %>" workspace on Faultline as a <%= @invitation.role %>.
+
+Accept your invitation here (expires in 7 days):
+<%= @accept_url %>
+
+— Faultline (A product of Codefront Labs)

@@ -1,4 +1,11 @@
 class Workspace < ApplicationRecord
+  PLANS = %w[free pro enterprise].freeze
+  PLAN_LIMITS = {
+    "free" => { repos: 2, monthly_runs: 25, members: 3, mcp_servers: 1 },
+    "pro" => { repos: 15, monthly_runs: 250, members: 20, mcp_servers: 10 },
+    "enterprise" => { repos: Float::INFINITY, monthly_runs: Float::INFINITY, members: Float::INFINITY, mcp_servers: Float::INFINITY }
+  }.freeze
+
   belongs_to :owner, class_name: "User"
   has_many :workspace_memberships, dependent: :destroy
   has_many :workspace_invitations, dependent: :destroy
@@ -13,8 +20,21 @@ class Workspace < ApplicationRecord
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: true
+  validates :plan, inclusion: { in: PLANS }
   validates :retention_days, numericality: { only_integer: true, greater_than_or_equal_to: 7, less_than_or_equal_to: 3650 }
   validates :monthly_budget_cents, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
+  def plan_limits
+    PLAN_LIMITS.fetch(plan, PLAN_LIMITS["free"])
+  end
+
+  def current_month_runs_count
+    InvestigationRun
+      .joins(:incident)
+      .where(incidents: { workspace_id: id })
+      .where("investigation_runs.created_at >= ?", Time.current.beginning_of_month)
+      .count
+  end
 
   def current_month_spend_cents
     InvestigationRun

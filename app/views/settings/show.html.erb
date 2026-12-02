@@ -6,6 +6,27 @@
     <p class="mt-1 text-sm text-zinc-400">Connect repositories, configure external read-only MCP servers, mint scoped MCP/webhook API tokens, and inspect your hash-chained audit trail.</p>
   </div>
 
+  <!-- Plan & Usage -->
+  <% limits = current_workspace.plan_limits %>
+  <section class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-semibold text-white">Workspace Plan &amp; Usage</h2>
+          <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] uppercase text-emerald-300"><%= current_workspace.plan %></span>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center gap-4 font-mono text-xs text-zinc-400">
+          <span>Repos: <strong class="text-zinc-200"><%= @repository_sources.size %></strong> / <%= limits[:repos].infinite? ? "∞" : limits[:repos] %></span>
+          <span>Runs this month: <strong class="text-zinc-200"><%= current_workspace.current_month_runs_count %></strong> / <%= limits[:monthly_runs].infinite? ? "∞" : limits[:monthly_runs] %></span>
+          <span>Members: <strong class="text-zinc-200"><%= current_workspace.workspace_memberships.count %></strong> / <%= limits[:members].infinite? ? "∞" : limits[:members] %></span>
+        </div>
+      </div>
+      <% if current_workspace.plan == "free" && ENV["STRIPE_PRO_PAYMENT_LINK"].present? %>
+        <%= link_to "Upgrade to Pro", "#{ENV['STRIPE_PRO_PAYMENT_LINK']}?client_reference_id=#{current_workspace.id}", target: "_blank", rel: "noopener", class: "rounded-md bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400" %>
+      <% end %>
+    </div>
+  </section>
+
   <!-- 1. Repositories -->
   <section class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-5">
     <div>

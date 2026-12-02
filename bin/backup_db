@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Faultline PostgreSQL automated backup script for Docker Compose deployments.
+# Usage: ./bin/backup_db [backup_dir]
+# Recommended cron on server:
+#   0 3 * * * cd ~/Work/faultline && ./bin/backup_db ~/backups/faultline
+
+BACKUP_DIR="${1:-./tmp/backups}"
+RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-14}"
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+OUT_FILE="${BACKUP_DIR}/faultline-${TIMESTAMP}.sql.gz"
+
+mkdir -p "${BACKUP_DIR}"
+
+docker compose exec -T db pg_dump -U "${POSTGRES_USER:-faultline}" "${POSTGRES_DB:-faultline_production}" | gzip > "${OUT_FILE}"
+
+echo "Backup written: ${OUT_FILE} ($(du -h "${OUT_FILE}" | cut -f1))"
+
+find "${BACKUP_DIR}" -name "faultline-*.sql.gz" -type f -mtime "+${RETENTION_DAYS}" -delete

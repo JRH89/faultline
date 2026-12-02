@@ -16,8 +16,9 @@ class WorkspaceInvitationsController < ApplicationController
         resource: invitation,
         metadata: { email_address: invitation.email_address, role: invitation.role }
       )
+      WorkspaceInvitationsMailer.invite(invitation).deliver_later
       flash[:new_invite_url] = accept_invitation_page_url(invitation.token)
-      redirect_to settings_path, notice: "Invitation created for #{invitation.email_address}. Share the invite link below."
+      redirect_to settings_path, notice: "Invitation sent to #{invitation.email_address}. You can also copy the invite link below."
     else
       redirect_to settings_path, alert: invitation.errors.full_messages.to_sentence
     end

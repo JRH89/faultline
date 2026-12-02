@@ -147,4 +147,59 @@ class DemoMcpAndExportsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "# Postmortem: API Gateway 502 Spike"
     assert_includes response.body, "Rolled back ingress config."
   end
+
+  test "stripe webhook verifies HMAC signature and upgrades/downgrades workspace plan" do
+    user = User.create!(name: "Billing Owner", email_address: "bill-#{SecureRandom.hex(4)}@ops.dev", password: "password123")
+    ws = Workspace.create!(name: "Billing WS", owner: user)
+    assert_equal "free", ws.plan
+
+    prev_secret = ENV["STRIPE_WEBHOOK_SECRET"]
+    ENV["STRIPE_WEBHOOK_SECRET"] = "whsec_test_faultline_123"
+
+    payload = {
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          client_reference_id: ws.id.to_s,
+          customer: "cus_test_123",
+          subscription: "sub_test_456"
+        }
+      }
+    }.to_json
+    ts = Time.current.to_i.to_s
+    sig = OpenSSL::HMAC.hexdigest("SHA256", ENV["STRIPE_WEBHOOK_SECRET"], "#{ts}.#{payload}")
+
+    # Invalid signature is rejected
+    post api_v1_stripe_webhook_path, params: payload, headers: {
+      "CONTENT_TYPE" => "application/json",
+      "Stripe-Signature" => "t=#{ts},v1=deadbeef"
+    }
+    assert_response :unauthorized
+    assert_equal "free", ws.reload.plan
+
+    # Valid signature upgrades workspace to pro
+    post api_v1_stripe_webhook_path, params: payload, headers: {
+      "CONTENT_TYPE" => "application/json",
+      "Stripe-Signature" => "t=#{ts},v1=#{sig}"
+    }
+    assert_response :success
+    assert_equal "pro", ws.reload.plan
+    assert_equal "sub_test_456", ws.stripe_subscription_id
+
+    # Subscription deleted downgrades back to free
+    del_payload = {
+      type: "customer.subscription.deleted",
+      data: { object: { id: "sub_test_456" } }
+    }.to_json
+    del_sig = OpenSSL::HMAC.hexdigest("SHA256", ENV["STRIPE_WEBHOOK_SECRET"], "#{ts}.#{del_payload}")
+    post api_v1_stripe_webhook_path, params: del_payload, headers: {
+      "CONTENT_TYPE" => "application/json",
+      "Stripe-Signature" => "t=#{ts},v1=#{del_sig}"
+    }
+    assert_response :success
+    assert_equal "free", ws.reload.plan
+    assert_nil ws.stripe_subscription_id
+  ensure
+    ENV["STRIPE_WEBHOOK_SECRET"] = prev_secret
+  end
 end

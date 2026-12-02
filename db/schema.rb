@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_070000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -273,9 +273,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000005) do
     t.datetime "updated_at", null: false
     t.integer "monthly_budget_cents"
     t.integer "retention_days", default: 90, null: false
+    t.string "plan", default: "free", null: false
+    t.string "stripe_customer_id"
+    t.string "stripe_subscription_id"
     t.index ["demo"], name: "index_workspaces_on_demo"
     t.index ["owner_id"], name: "index_workspaces_on_owner_id"
     t.index ["slug"], name: "index_workspaces_on_slug", unique: true
+    t.index ["stripe_customer_id"], name: "index_workspaces_on_stripe_customer_id"
+    t.index ["stripe_subscription_id"], name: "index_workspaces_on_stripe_subscription_id"
   end
 
   add_foreign_key "audit_events", "workspaces"

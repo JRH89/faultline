@@ -91,6 +91,7 @@ Rails.application.routes.draw do
       resources :incidents, only: %i[index show create]
       resources :runbooks, param: :slug, only: %i[index show]
       post "github_webhooks/:repository_source_id", to: "github_webhooks#create", as: :github_webhook
+      post "stripe_webhooks", to: "stripe_webhooks#create", as: :stripe_webhook
     end
   end
 end
