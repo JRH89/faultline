@@ -1,0 +1,57 @@
+<div data-controller="runbook-editor" class="space-y-6">
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-medium text-zinc-300">Runbook Title</label>
+      <%= text_field_tag :title, title_value, required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-zinc-300">Tags (comma-separated)</label>
+      <%= text_field_tag :tags, tags_value, placeholder: "payments, postgres, sev1", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none" %>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-xs font-medium text-zinc-300">Summary</label>
+    <%= text_area_tag :summary, summary_value, rows: 3, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+  </div>
+
+  <!-- Root Cause Hypotheses -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="font-mono text-xs uppercase tracking-wider text-zinc-400">Root Cause Hypotheses</label>
+      <button type="button" data-action="runbook-editor#addHypothesis" class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">+ Add Hypothesis</button>
+    </div>
+    <div data-runbook-editor-target="hypothesesList" class="space-y-2.5"></div>
+    <%= hidden_field_tag :hypotheses_json, JSON.generate(Array(hypotheses_value)), data: { runbook_editor_target: "hypothesesInput" } %>
+  </div>
+
+  <!-- Timeline -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="font-mono text-xs uppercase tracking-wider text-zinc-400">Incident Timeline</label>
+      <button type="button" data-action="runbook-editor#addTimeline" class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">+ Add Event</button>
+    </div>
+    <div data-runbook-editor-target="timelineList" class="space-y-2.5"></div>
+    <%= hidden_field_tag :timeline_json, JSON.generate(Array(timeline_value)), data: { runbook_editor_target: "timelineInput" } %>
+  </div>
+
+  <!-- Mitigation & Recovery Steps -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="font-mono text-xs uppercase tracking-wider text-zinc-400">Mitigation &amp; Recovery Steps</label>
+      <button type="button" data-action="runbook-editor#addStep" class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">+ Add Step</button>
+    </div>
+    <div data-runbook-editor-target="stepsList" class="space-y-2.5"></div>
+    <%= hidden_field_tag :steps_json, JSON.generate(Array(steps_value)), data: { runbook_editor_target: "stepsInput" } %>
+  </div>
+
+  <!-- Verification Checks -->
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between">
+      <label class="font-mono text-xs uppercase tracking-wider text-zinc-400">Verification Checks</label>
+      <button type="button" data-action="runbook-editor#addCheck" class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-mono text-xs text-emerald-300 hover:bg-emerald-500/20 cursor-pointer">+ Add Check</button>
+    </div>
+    <div data-runbook-editor-target="checksList" class="space-y-2.5"></div>
+    <%= hidden_field_tag :checks_json, JSON.generate(Array(checks_value)), data: { runbook_editor_target: "checksInput" } %>
+  </div>
+</div>

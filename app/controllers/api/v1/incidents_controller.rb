@@ -1,6 +1,9 @@
 module Api
   module V1
     class IncidentsController < ActionController::API
+      rate_limit to: 60, within: 1.minute, only: :create, with: -> {
+        render json: { error: "Rate limit exceeded" }, status: :too_many_requests
+      }
       before_action :authenticate_api_token!
 
       def create
@@ -11,12 +14,13 @@ module Api
           workspace.repository_sources.first
         end
 
+        normalized = Incidents::AlertNormalizer.normalize(params)
         incident = workspace.incidents.new(
-          title: params[:title],
-          severity: params[:severity].presence || "sev2",
-          raw_input: params[:raw_input],
+          title: normalized[:title],
+          severity: normalized[:severity],
+          raw_input: normalized[:raw_input],
           repository_source: repo_source,
-          metadata: params[:metadata].is_a?(ActionController::Parameters) ? params[:metadata].to_unsafe_h : (params[:metadata] || {})
+          metadata: normalized[:metadata]
         )
 
         unless incident.save

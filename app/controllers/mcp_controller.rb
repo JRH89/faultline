@@ -1,4 +1,7 @@
 class McpController < ActionController::API
+  rate_limit to: 120, within: 1.minute, only: :create, with: -> {
+    render json: { jsonrpc: "2.0", id: nil, error: { code: -32029, message: "Rate limit exceeded" } }, status: :too_many_requests
+  }
   before_action :authenticate_mcp_token!
 
   def create

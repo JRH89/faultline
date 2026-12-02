@@ -1,0 +1,20 @@
+<% content_for :title, "Reset Password — Faultline" %>
+
+<div class="mx-auto max-w-md py-12">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8">
+    <h1 class="text-xl font-semibold text-white">Reset your password</h1>
+    <p class="mt-1 text-sm text-zinc-400">Enter your email address and we'll send a password reset link.</p>
+
+    <%= form_with url: passwords_path, method: :post, class: "mt-6 space-y-4" do %>
+      <div>
+        <label class="block text-xs font-medium text-zinc-300">Email address</label>
+        <%= email_field_tag :email_address, params[:email_address], required: true, autofocus: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+      </div>
+      <%= submit_tag "Send reset link", class: "w-full rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+    <% end %>
+
+    <p class="mt-6 text-center text-xs text-zinc-400">
+      Remembered it? <%= link_to "Back to sign in", new_session_path, class: "text-emerald-400 hover:underline" %>
+    </p>
+  </div>
+</div>

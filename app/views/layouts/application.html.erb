@@ -66,6 +66,7 @@
               <%= link_to "Dashboard", dashboard_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Incidents", incidents_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Runbooks", runbooks_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
+              <%= link_to "Analytics", analytics_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
               <%= link_to "Settings", settings_path, class: "rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white" %>
             <% else %>
               <a href="/#how-it-works" class="rounded-md px-3 py-1.5 text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white">How It Works</a>
@@ -79,9 +80,19 @@
 
         <div class="flex items-center gap-2.5">
           <% if authenticated? %>
-            <span class="hidden rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-400 sm:inline-block">
-              <%= current_workspace&.name %>
-            </span>
+            <% user_workspaces = current_user.workspaces.order(:name) %>
+            <% if user_workspaces.many? %>
+              <%= form_with url: workspace_switch_path, method: :post, class: "hidden sm:inline-block" do %>
+                <%= select_tag :workspace_id,
+                  options_from_collection_for_select(user_workspaces, :id, :name, current_workspace&.id),
+                  onchange: "this.form.requestSubmit()",
+                  class: "rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-300 focus:border-emerald-500 focus:outline-none cursor-pointer" %>
+              <% end %>
+            <% else %>
+              <span class="hidden rounded border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-xs text-zinc-400 sm:inline-block">
+                <%= current_workspace&.name %>
+              </span>
+            <% end %>
             <%= button_to "Sign out", session_path, method: :delete, class: "hidden rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white cursor-pointer md:inline-block" %>
           <% else %>
             <a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="hidden rounded-md px-3 py-1.5 text-sm text-zinc-400 hover:text-white lg:inline-block">GitHub</a>

@@ -7,6 +7,11 @@ Rails.application.routes.draw do
   # Authentication
   resource :session, only: %i[new create destroy]
   resource :registration, only: %i[new create]
+  resources :passwords, param: :token, only: %i[new create edit update]
+  resource :workspace_switch, only: %i[create]
+  resources :workspace_invitations, only: %i[create destroy]
+  get "invitations/:token", to: "workspace_invitations#show", as: :accept_invitation_page
+  post "invitations/:token/accept", to: "workspace_invitations#accept", as: :accept_workspace_invitation
 
   # Zero-friction Interactive Demo
   get "demo", to: "demos#show", as: :demo
@@ -16,6 +21,7 @@ Rails.application.routes.draw do
 
   # Authenticated Product App
   get "dashboard", to: "dashboard#show", as: :dashboard
+  get "analytics", to: "analytics#show", as: :analytics
 
   resources :incidents, only: %i[index show new create] do
     member do

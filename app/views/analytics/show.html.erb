@@ -1,0 +1,125 @@
+<% content_for :title, "Analytics & Cost — Faultline" %>
+
+<div class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-white">AI Engineering &amp; Cost Analytics</h1>
+      <p class="mt-1 text-sm text-zinc-400">Observability across investigation runs, citation verification accuracy, provider usage, and MCP tool efficiency.</p>
+    </div>
+    <span class="rounded border px-3 py-1 font-mono text-xs <%= @chain_valid ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300' %>">
+      <%= @chain_valid ? "✓ Audit Chain Valid" : "✗ Audit Chain Tampered" %>
+    </span>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Runs</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= @total_runs %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500"><%= @completed_runs_count %> completed</div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Avg Citation Rate</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-emerald-400">
+        <%= @avg_verification_rate ? "#{@avg_verification_rate}%" : "—" %>
+      </div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Target &ge; 95%</div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Total Tokens</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-white"><%= number_with_delimiter(@total_tokens) %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Prompt + completion</div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Est. LLM Spend</div>
+      <div class="mt-2 font-mono text-2xl font-semibold text-sky-300"><%= format("$%.4f", @total_cost_cents.to_f / 100.0) %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Avg latency <%= @avg_latency_ms %>ms</div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Denied Tool Calls</div>
+      <div class="mt-2 font-mono text-2xl font-semibold <%= @denied_tools_count.zero? ? 'text-emerald-400' : 'text-amber-300' %>"><%= @denied_tools_count %></div>
+      <div class="mt-1 font-mono text-[11px] text-zinc-500">Read-only policy blocks</div>
+    </div>
+  </div>
+
+  <!-- Provider & Tool Breakdown -->
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">
+      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">LLM Provider Breakdown</h2>
+      <% if @provider_breakdown.any? %>
+        <div class="space-y-2">
+          <% @provider_breakdown.each do |provider, count| %>
+            <div class="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-950/70 px-3.5 py-2 font-mono text-xs">
+              <span class="text-zinc-200"><%= provider.presence || "pending" %></span>
+              <span class="text-emerald-400"><%= count %> runs</span>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-xs text-zinc-500">No investigation runs recorded yet.</p>
+      <% end %>
+    </div>
+
+    <div class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-3">
+      <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">MCP Tool Calls by Status</h2>
+      <% if @tool_usage.any? %>
+        <div class="space-y-2">
+          <% @tool_usage.sort_by { |_, count| -count }.each do |(tool_name, status), count| %>
+            <div class="flex items-center justify-between rounded-lg border border-zinc-800/80 bg-zinc-950/70 px-3.5 py-2 font-mono text-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-zinc-200"><%= tool_name %></span>
+                <span class="rounded border px-1.5 py-0.5 text-[10px] <%= status_badge_classes(status) %>"><%= status %></span>
+              </div>
+              <span class="text-zinc-400"><%= count %></span>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-xs text-zinc-500">No MCP tool calls recorded yet.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Recent Runs Table -->
+  <div class="space-y-3">
+    <h2 class="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-400">Recent Investigation Telemetry</h2>
+    <div class="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/50">
+      <table class="min-w-full divide-y divide-zinc-800 text-left font-mono text-xs">
+        <thead class="bg-zinc-900 text-zinc-400">
+          <tr>
+            <th class="px-4 py-3">Incident</th>
+            <th class="px-4 py-3">Provider / Model</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3">Steps</th>
+            <th class="px-4 py-3">Verified</th>
+            <th class="px-4 py-3">Tokens</th>
+            <th class="px-4 py-3">Cost</th>
+            <th class="px-4 py-3">Latency</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/80 text-zinc-300">
+          <% @recent_runs.each do |run| %>
+            <tr class="hover:bg-zinc-900/70">
+              <td class="px-4 py-3 font-sans font-medium text-white">
+                <%= link_to run.incident.title.truncate(45), incident_path(run.incident, run_id: run.id), class: "hover:text-emerald-300" %>
+              </td>
+              <td class="px-4 py-3 text-zinc-400"><%= [run.provider, run.model].compact.join(" / ").presence || run.mode %></td>
+              <td class="px-4 py-3">
+                <span class="rounded border px-1.5 py-0.5 <%= status_badge_classes(run.status) %>"><%= run.status %></span>
+              </td>
+              <td class="px-4 py-3"><%= run.step_count %>/<%= run.max_steps %></td>
+              <td class="px-4 py-3 text-emerald-400"><%= run.verification_rate ? "#{run.verification_rate}%" : "—" %></td>
+              <td class="px-4 py-3"><%= number_with_delimiter(run.total_tokens) %></td>
+              <td class="px-4 py-3"><%= run.estimated_cost_dollars %></td>
+              <td class="px-4 py-3"><%= run.duration_ms %>ms</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,6 +1,7 @@
 class Workspace < ApplicationRecord
   belongs_to :owner, class_name: "User"
   has_many :workspace_memberships, dependent: :destroy
+  has_many :workspace_invitations, dependent: :destroy
   has_many :users, through: :workspace_memberships
   has_many :repository_sources, dependent: :destroy
   has_many :mcp_server_configs, dependent: :destroy

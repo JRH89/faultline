@@ -6,7 +6,7 @@
       <%= link_to "← Back to Investigation", incident_path(@incident, run_id: @run&.id), class: "font-mono text-xs text-emerald-400 hover:underline" %>
       <h1 class="mt-2 text-2xl font-semibold text-white">Review &amp; Approve Runbook</h1>
       <p class="mt-1 text-sm text-zinc-400">
-        Human approval boundary: review and edit the verified draft before publishing an immutable <code class="font-mono text-zinc-200">RunbookRevision</code> to your workspace <code class="font-mono text-emerald-300">/mcp</code> index.
+        Human approval boundary: edit, reorder, or add structured steps before publishing an immutable <code class="font-mono text-zinc-200">RunbookRevision</code> to your workspace <code class="font-mono text-emerald-300">/mcp</code> index.
       </p>
     </div>
     <% if @run&.verification_rate.present? %>
@@ -19,42 +19,15 @@
     <% end %>
   </div>
 
-  <%= form_with url: approve_incident_path(@incident, run_id: @run&.id), method: :post, class: "space-y-5 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6" do %>
-    <div class="grid gap-4 sm:grid-cols-3">
-      <div class="sm:col-span-2">
-        <label class="block text-xs font-medium text-zinc-300">Runbook Title</label>
-        <%= text_field_tag :title, @draft["title"].presence || "Runbook: #{@incident.title}", required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
-      </div>
-      <div>
-        <label class="block text-xs font-medium text-zinc-300">Tags (comma-separated)</label>
-        <%= text_field_tag :tags, @incident.severity, placeholder: "payments, postgres, sev1", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none" %>
-      </div>
-    </div>
-
-    <div>
-      <label class="block text-xs font-medium text-zinc-300">Summary</label>
-      <%= text_area_tag :summary, @draft["summary"], rows: 3, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
-    </div>
-
-    <div>
-      <label class="block text-xs font-medium text-zinc-300">Root Cause Hypotheses (JSON array)</label>
-      <%= text_area_tag :hypotheses_json, JSON.pretty_generate(Array(@draft["root_cause_hypotheses"])), rows: 6, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none" %>
-    </div>
-
-    <div>
-      <label class="block text-xs font-medium text-zinc-300">Timeline (JSON array)</label>
-      <%= text_area_tag :timeline_json, JSON.pretty_generate(Array(@draft["timeline"])), rows: 5, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none" %>
-    </div>
-
-    <div>
-      <label class="block text-xs font-medium text-zinc-300">Mitigation &amp; Recovery Steps (JSON array)</label>
-      <%= text_area_tag :steps_json, JSON.pretty_generate(Array(@draft["runbook_steps"])), rows: 7, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none" %>
-    </div>
-
-    <div>
-      <label class="block text-xs font-medium text-zinc-300">Verification Checks (JSON array)</label>
-      <%= text_area_tag :checks_json, JSON.pretty_generate(Array(@draft["verification_checks"])), rows: 5, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-zinc-200 focus:border-emerald-500 focus:outline-none" %>
-    </div>
+  <%= form_with url: approve_incident_path(@incident, run_id: @run&.id), method: :post, class: "space-y-6 rounded-xl border border-zinc-800 bg-zinc-900/60 p-6" do %>
+    <%= render "runbooks/structured_editor",
+      title_value: @draft["title"].presence || "Runbook: #{@incident.title}",
+      tags_value: @incident.severity,
+      summary_value: @draft["summary"],
+      hypotheses_value: @draft["root_cause_hypotheses"],
+      timeline_value: @draft["timeline"],
+      steps_value: @draft["runbook_steps"],
+      checks_value: @draft["verification_checks"] %>
 
     <div class="flex items-center justify-end gap-3 border-t border-zinc-800 pt-4">
       <%= link_to "Cancel", incident_path(@incident, run_id: @run&.id), class: "rounded-md border border-zinc-700 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white" %>

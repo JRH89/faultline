@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -208,6 +208,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  create_table "workspace_invitations", force: :cascade do |t|
+    t.bigint "workspace_id", null: false
+    t.bigint "invited_by_id", null: false
+    t.string "email_address", null: false
+    t.string "role", default: "member", null: false
+    t.string "token", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invited_by_id"], name: "index_workspace_invitations_on_invited_by_id"
+    t.index ["token"], name: "index_workspace_invitations_on_token", unique: true
+    t.index ["workspace_id", "email_address"], name: "index_workspace_invitations_on_workspace_id_and_email_address"
+    t.index ["workspace_id"], name: "index_workspace_invitations_on_workspace_id"
+  end
+
   create_table "workspace_memberships", force: :cascade do |t|
     t.bigint "workspace_id", null: false
     t.bigint "user_id", null: false
@@ -251,6 +267,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_000001) do
   add_foreign_key "runbooks", "workspaces"
   add_foreign_key "sessions", "users"
   add_foreign_key "tool_calls", "investigation_runs"
+  add_foreign_key "workspace_invitations", "users", column: "invited_by_id"
+  add_foreign_key "workspace_invitations", "workspaces"
   add_foreign_key "workspace_memberships", "users"
   add_foreign_key "workspace_memberships", "workspaces"
   add_foreign_key "workspaces", "users", column: "owner_id"

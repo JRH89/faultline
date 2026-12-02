@@ -1,0 +1,40 @@
+<% content_for :title, "Join #{@invitation.workspace.name} — Faultline" %>
+
+<div class="mx-auto max-w-md py-12">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-8 space-y-5">
+    <div>
+      <div class="font-mono text-xs uppercase tracking-widest text-emerald-400">Workspace Invitation</div>
+      <h1 class="mt-2 text-xl font-semibold text-white">Join <%= @invitation.workspace.name %></h1>
+      <p class="mt-1 text-sm text-zinc-400">
+        Invited as <span class="font-mono text-zinc-200"><%= @invitation.role %></span> by <%= @invitation.invited_by.name %>.
+      </p>
+    </div>
+
+    <%= form_with url: accept_workspace_invitation_path(@invitation.token), method: :post, class: "space-y-4" do %>
+      <% if authenticated? %>
+        <p class="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-300">
+          Signed in as <strong class="text-white"><%= current_user.name %></strong> (<%= current_user.email_address %>).
+        </p>
+        <%= submit_tag "Accept & Join Workspace", class: "w-full rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <% else %>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300">Email address</label>
+          <input type="email" value="<%= @invitation.email_address %>" disabled class="mt-1 w-full rounded-md border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-sm text-zinc-400">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300">Your name</label>
+          <%= text_field_tag :name, params[:name], required: true, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300">Create password (min 8 chars)</label>
+          <%= password_field_tag :password, nil, required: true, minlength: 8, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-zinc-300">Confirm password</label>
+          <%= password_field_tag :password_confirmation, nil, required: true, minlength: 8, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <%= submit_tag "Create Account & Join Workspace", class: "w-full rounded-md bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
