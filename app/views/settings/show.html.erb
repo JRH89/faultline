@@ -27,6 +27,12 @@
                 <%= repo.repo_url.presence || "demo/sample_service" %> (<%= repo.default_branch %>)
                 <% if repo.last_synced_at.present? %> · synced <%= time_ago_in_words(repo.last_synced_at) %> ago<% end %>
               </div>
+              <% unless repo.bundled_sample? %>
+                <div class="mt-1 font-mono text-[11px] text-zinc-500">
+                  GitHub Push Webhook: <code class="text-zinc-300"><%= api_v1_github_webhook_url(repo) %></code>
+                  <%= repo.webhook_secret.present? ? " (HMAC secret set)" : " (no secret set)" %>
+                </div>
+              <% end %>
               <% if repo.sync_error.present? %>
                 <div class="mt-1 font-mono text-xs text-red-300"><%= repo.sync_error %></div>
               <% end %>
@@ -57,8 +63,12 @@
         <label class="block text-xs text-zinc-400">PAT (private only)</label>
         <%= f.password_field :access_token, placeholder: "ghp_...", class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 font-mono text-xs text-white" %>
       </div>
-      <div class="sm:col-span-2 flex items-end">
-        <%= f.submit "Add Repository", class: "w-full rounded bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <div class="sm:col-span-2">
+        <label class="block text-xs text-zinc-400">Webhook Secret (optional)</label>
+        <%= f.password_field :webhook_secret, placeholder: "whsec_...", class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 font-mono text-xs text-white" %>
+      </div>
+      <div class="sm:col-span-12 flex justify-end">
+        <%= f.submit "Add Repository", class: "rounded bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
       </div>
     <% end %>
   </section>
@@ -173,13 +183,14 @@
       <%= submit_tag "Generate Token", class: "rounded bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
     <% end %>
 
-    <!-- Copy-pasteable MCP client config -->
-    <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-4" data-controller="clipboard">
-      <div class="mb-2 flex items-center justify-between">
-        <span class="font-mono text-xs text-zinc-400">Claude Code / Cursor / Claude Desktop MCP Config</span>
-        <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 cursor-pointer">Copy JSON</button>
-      </div>
-      <pre data-clipboard-target="source" class="overflow-x-auto font-mono text-xs text-zinc-200"><code>{
+    <!-- Copy-pasteable MCP client config & curl smoke test -->
+    <div class="grid gap-4 lg:grid-cols-2">
+      <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-4" data-controller="clipboard">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="font-mono text-xs text-zinc-400">Claude Code / Cursor / Claude Desktop MCP Config</span>
+          <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 cursor-pointer">Copy JSON</button>
+        </div>
+        <pre data-clipboard-target="source" class="whitespace-pre-wrap break-words font-mono text-[11px] text-zinc-200"><code>{
   "mcpServers": {
     "faultline": {
       "type": "http",
@@ -190,6 +201,18 @@
     }
   }
 }</code></pre>
+      </div>
+
+      <div class="rounded-lg border border-zinc-800 bg-zinc-950 p-4" data-controller="clipboard">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="font-mono text-xs text-zinc-400">Quick MCP Curl Smoke Test (tools/list)</span>
+          <button type="button" data-action="clipboard#copy" data-clipboard-target="button" class="rounded border border-zinc-700 px-2 py-0.5 font-mono text-xs text-zinc-300 cursor-pointer">Copy Curl</button>
+        </div>
+        <pre data-clipboard-target="source" class="whitespace-pre-wrap break-all font-mono text-[11px] text-zinc-200"><code>curl -X POST <%= request.base_url %>/mcp \
+  -H "Authorization: Bearer <%= @new_raw_token.presence || 'flt_live_your_token_here' %>" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+      </div>
     </div>
   </section>
 

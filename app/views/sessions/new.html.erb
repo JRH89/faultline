@@ -22,6 +22,12 @@
       </div>
     <% end %>
 
+    <% if Auth::GithubController.configured? %>
+      <div class="mt-4 border-t border-zinc-800 pt-4">
+        <%= link_to "Continue with GitHub", auth_github_path, class: "flex w-full items-center justify-center rounded-md border border-zinc-700 bg-zinc-950 px-4 py-2 text-sm font-medium text-zinc-100 hover:border-zinc-500" %>
+      </div>
+    <% end %>
+
     <p class="mt-6 text-center text-xs text-zinc-400">
       New to Faultline? <%= link_to "Create a workspace", new_registration_path, class: "text-emerald-400 hover:underline" %>
       or <%= link_to "try the interactive demo", demo_path, class: "text-emerald-400 hover:underline" %>.

@@ -57,6 +57,29 @@ class RunbooksController < ApplicationController
     )
   end
 
+  def export_all
+    approved = current_workspace.runbooks.approved.includes(:current_revision).order(:title)
+    bundle = [
+      "# #{current_workspace.name} — Approved Runbooks",
+      "",
+      "> Exported #{Time.current.utc.iso8601} · #{approved.count} approved runbook(s)",
+      "",
+      "---",
+      ""
+    ]
+    approved.each do |rb|
+      bundle << rb.to_markdown
+      bundle << "\n---\n"
+    end
+
+    send_data(
+      bundle.join("\n"),
+      filename: "#{current_workspace.slug}-runbooks-#{Date.current.iso8601}.md",
+      type: "text/markdown; charset=utf-8",
+      disposition: "attachment"
+    )
+  end
+
   def archive
     @runbook.update!(status: "archived")
     AuditEvent.record!(

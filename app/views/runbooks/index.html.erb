@@ -6,6 +6,7 @@
       <h1 class="text-2xl font-semibold text-white">Verified Runbooks</h1>
       <p class="mt-1 text-sm text-zinc-400">Approved runbooks are indexed with PostgreSQL full-text search and served to Claude Code / Cursor via <code class="font-mono text-emerald-300">POST /mcp</code>.</p>
     </div>
+    <%= link_to "Export All Approved (.md)", export_all_runbooks_path, class: "rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:border-zinc-500" %>
   </div>
 
   <%= form_with url: runbooks_path, method: :get, class: "flex flex-wrap items-center gap-3" do %>

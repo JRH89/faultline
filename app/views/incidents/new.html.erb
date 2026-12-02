@@ -17,17 +17,38 @@
     </div>
   <% end %>
 
-  <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
+  <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5" data-controller="incident-template">
+    <div class="space-y-2 border-b border-zinc-800 pb-4">
+      <div class="font-mono text-[11px] uppercase tracking-wider text-zinc-500">Quick-Start Templates</div>
+      <div class="flex flex-wrap gap-2">
+        <% [
+          ["Webhook Retry Storm", "sev1", "Duplicate webhook charges under retry storm", "2026-12-01T10:14:02Z WARN  [WebhookController] Retry #1 for evt_994812 (order_id=ord_7712)\n2026-12-01T10:14:06Z ERROR [BillingReconciler] DUPLICATE_CHARGE detected for order_id=ord_7712: charges=[ch_1001, ch_1002]"],
+          ["PG Pool Exhaustion", "sev1", "PostgreSQL connection pool exhaustion after deploy", "2026-12-01T11:03:45Z ERROR [ActiveRecord::ConnectionTimeoutError] could not obtain a connection from the pool within 1.000 seconds; all pooled connections were in use (size=3)"],
+          ["Redis Cache Stampede", "sev2", "Redis cache stampede causing 503s", "2026-12-01T11:45:01Z WARN  [ProductCache] 148 concurrent cache misses on catalog:v2:featured\n2026-12-01T11:45:03Z ERROR [CatalogController] 503 Service Unavailable: PG::QueryCanceled"],
+          ["Worker OOMKilled", "sev2", "Background worker OOMKilled during export", "2026-12-01T13:21:44Z ERROR [kubelet] Container worker OOMKilled (exit 137, memory=2048Mi) during ExportInvoicesJob"]
+        ].each do |label, sev, title, log| %>
+          <button
+            type="button"
+            data-action="incident-template#apply"
+            data-title="<%= title %>"
+            data-severity="<%= sev %>"
+            data-raw-input="<%= log %>"
+            class="rounded border border-zinc-700 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] text-zinc-300 hover:border-emerald-500/50 hover:text-emerald-300 cursor-pointer"
+          ><%= label %></button>
+        <% end %>
+      </div>
+    </div>
+
     <%= form_with model: @incident, class: "space-y-5" do |f| %>
       <div>
         <label class="block text-xs font-medium text-zinc-300">Incident Title</label>
-        <%= f.text_field :title, required: true, placeholder: "e.g., Duplicate Stripe webhook charges during retry storm", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        <%= f.text_field :title, required: true, data: { incident_template_target: "title" }, placeholder: "e.g., Duplicate Stripe webhook charges during retry storm", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
           <label class="block text-xs font-medium text-zinc-300">Severity</label>
-          <%= f.select :severity, Incident::SEVERITIES.map { |s| [s.upcase, s] }, {}, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+          <%= f.select :severity, Incident::SEVERITIES.map { |s| [s.upcase, s] }, {}, data: { incident_template_target: "severity" }, class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
         </div>
 
         <div>
@@ -38,7 +59,7 @@
 
       <div>
         <label class="block text-xs font-medium text-zinc-300">Raw Logs / Alert Payload / Notes</label>
-        <%= f.text_area :raw_input, rows: 10, required: true, placeholder: "Paste relevant log lines, exception traces, or alert JSON...", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none" %>
+        <%= f.text_area :raw_input, rows: 10, required: true, data: { incident_template_target: "rawInput" }, placeholder: "Paste relevant log lines, exception traces, or alert JSON...", class: "mt-1 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none" %>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-800 pt-4">

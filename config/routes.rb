@@ -8,6 +8,12 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
   resource :registration, only: %i[new create]
   resources :passwords, param: :token, only: %i[new create edit update]
+  get "auth/github", to: "auth/github#new", as: :auth_github
+  get "auth/github/callback", to: "auth/github#callback", as: :auth_github_callback
+  resource :account, only: %i[show update] do
+    patch :update_password
+    delete "sessions/:id", to: "accounts#revoke_session", as: :revoke_session
+  end
   resource :workspace_switch, only: %i[create]
   resources :workspaces, only: %i[create update]
   resources :workspace_memberships, only: %i[destroy]
@@ -35,6 +41,9 @@ Rails.application.routes.draw do
   end
 
   resources :runbooks, param: :slug, only: %i[index show edit update] do
+    collection do
+      get :export_all
+    end
     member do
       get :export
       post :archive

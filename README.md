@@ -25,9 +25,13 @@ flowchart LR
   - **MCP Client (investigation):** Agent inspects repositories, git commits, logs, and prior approved runbooks strictly through read-only MCP tools with path canonicalization (`File.realpath`), array-argument `Open3.capture3`, 10s timeouts, 12KB output caps, and SSRF protection.
   - **MCP Server (`POST /mcp`):** Serves *only* `approved` runbooks and `resolved` incidents scoped to the bearer token's workspace (`list_runbooks`, `search_runbooks`, `get_runbook`, `search_incidents`). Drafts never leak.
 - **Deterministic Citation Verification (`Investigations::CitationVerifier`):** Verifies every `repo_file` (path + line range + quote), `git_commit` (SHA >= 7 chars + message/diff), `incident_log` (raw input / log slice), and `runbook` citation verbatim in Ruby, flagging unverified claims with concrete reasons.
-- **Explicit Human Approval Boundary:** Agents only produce drafts. Approving a draft creates an immutable `RunbookRevision`, updates the PostgreSQL `tsvector` GIN search index, marks the incident `resolved`, and appends a SHA-256 hash-chained `AuditEvent`.
+- **Explicit Human Approval Boundary & Structured Editor:** Agents only produce drafts. Engineers edit structured steps/hypotheses/timeline/checks (with drag/reorder controls), compare revision diffs, archive/restore runbooks, export single or bulk Markdown playbooks, and approve immutable `RunbookRevision`s indexed in PostgreSQL `tsvector` + GIN.
+- **Resilient LLM Providers & Governance:** Primary Anthropic Claude adapter with automatic OpenRouter fallback (`anthropic/claude-sonnet-4` default) on credit exhaustion, per-workspace monthly LLM budget caps, daily retention pruning, and SHA-256 hash-chained audit logs with one-click JSON compliance export.
+- **Team & Production Operations:** Password reset, 7-day workspace invite links, multi-workspace switcher, active session management (`/account`), optional GitHub OAuth sign-in, auto-normalized alert webhooks (PagerDuty, Sentry, Datadog, Grafana, generic), GitHub push webhook auto-sync (HMAC-SHA256), SSRF-protected Slack/Discord/generic outbound notifications, and an AI cost/verification analytics dashboard (`/analytics`).
 - **Zero-Friction Interactive Demo (`/demo`):** Backed by a bundled `demo/sample_service` microservice with real git regressions, 3 seeded incidents, and 1 pre-approved runbook, with IP rate-limited live runs and automatic Replay Mode fallback.
 - **Built-In Eval Suite (`bin/eval`):** 6 self-contained synthetic incident fixtures scoring root-cause accuracy, citation verification rate (target >= 95%), tool efficiency, latency, and cost.
+
+A product of [Codefront Labs](https://codefrontlabs.com). Live demo: [faultline.codefrontlabs.com](https://faultline.codefrontlabs.com).
 
 ---
 

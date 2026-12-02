@@ -1,0 +1,70 @@
+<% content_for :title, "Account & Security — Faultline" %>
+
+<div class="mx-auto max-w-4xl space-y-8">
+  <div>
+    <h1 class="text-2xl font-semibold text-white">Account &amp; Security</h1>
+    <p class="mt-1 text-sm text-zinc-400">Manage your profile, password, and active browser sessions.</p>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <!-- Profile -->
+    <section class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+      <h2 class="text-base font-semibold text-white">Profile</h2>
+      <%= form_with model: current_user, url: account_path, method: :patch, class: "space-y-4" do |f| %>
+        <div>
+          <label class="block text-xs text-zinc-400">Email address</label>
+          <input type="email" value="<%= current_user.email_address %>" disabled class="mt-1 w-full rounded border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-sm text-zinc-400">
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400">Display Name</label>
+          <%= f.text_field :name, required: true, class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <%= f.submit "Save Profile", class: "rounded bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 cursor-pointer" %>
+      <% end %>
+    </section>
+
+    <!-- Change Password -->
+    <section class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+      <h2 class="text-base font-semibold text-white">Change Password</h2>
+      <%= form_with url: update_password_account_path, method: :patch, class: "space-y-3" do %>
+        <div>
+          <label class="block text-xs text-zinc-400">Current Password</label>
+          <%= password_field_tag :current_password, nil, required: true, class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400">New Password (min 8 chars)</label>
+          <%= password_field_tag :password, nil, required: true, minlength: 8, class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400">Confirm New Password</label>
+          <%= password_field_tag :password_confirmation, nil, required: true, minlength: 8, class: "mt-1 w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" %>
+        </div>
+        <%= submit_tag "Update Password", class: "rounded border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 cursor-pointer" %>
+      <% end %>
+    </section>
+  </div>
+
+  <!-- Active Sessions -->
+  <section class="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-4">
+    <div>
+      <h2 class="text-base font-semibold text-white">Active Sessions</h2>
+      <p class="text-xs text-zinc-400">Devices currently signed in to your Faultline account.</p>
+    </div>
+    <div class="divide-y divide-zinc-800 rounded-lg border border-zinc-800 bg-zinc-950/60">
+      <% @sessions.each do |sess| %>
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5">
+          <div>
+            <div class="flex items-center gap-2 font-mono text-xs">
+              <span class="text-white"><%= sess.ip_address.presence || "Unknown IP" %></span>
+              <% if sess.id == Current.session.id %>
+                <span class="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-300">Current session</span>
+              <% end %>
+            </div>
+            <div class="mt-0.5 max-w-xl truncate text-xs text-zinc-500"><%= sess.user_agent.presence || "Unknown browser" %> · Signed in <%= time_ago_in_words(sess.created_at) %> ago</div>
+          </div>
+          <%= button_to "Revoke", revoke_session_account_path(sess), method: :delete, class: "rounded border border-red-500/30 px-2.5 py-1 text-xs text-red-300 hover:bg-red-500/10 cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</div>

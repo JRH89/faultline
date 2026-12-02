@@ -93,6 +93,7 @@
                 <%= current_workspace&.name %>
               </span>
             <% end %>
+            <%= link_to "Account", account_path, class: "hidden rounded-md px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-zinc-900 hover:text-white md:inline-block" %>
             <%= button_to "Sign out", session_path, method: :delete, class: "hidden rounded-md border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-700 hover:text-white cursor-pointer md:inline-block" %>
           <% else %>
             <a href="https://github.com/jrh89/faultline" target="_blank" rel="noopener" class="hidden rounded-md px-3 py-1.5 text-sm text-zinc-400 hover:text-white lg:inline-block">GitHub</a>
@@ -119,7 +120,9 @@
             <%= link_to "Dashboard", dashboard_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
             <%= link_to "Incidents", incidents_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
             <%= link_to "Runbooks", runbooks_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
+            <%= link_to "Analytics", analytics_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
             <%= link_to "Settings", settings_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
+            <%= link_to "Account", account_path, class: "rounded-md px-3 py-2 text-sm text-zinc-200 hover:bg-zinc-900" %>
             <%= link_to "Interactive Demo", demo_path, class: "rounded-md px-3 py-2 text-sm text-emerald-300 hover:bg-zinc-900" %>
             <div class="mt-2 border-t border-zinc-800 pt-2">
               <%= button_to "Sign out", session_path, method: :delete, class: "w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-left text-xs font-medium text-zinc-300 cursor-pointer" %>
