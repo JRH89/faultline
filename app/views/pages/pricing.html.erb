@@ -18,7 +18,12 @@
     <!-- Free -->
     <div class="flex flex-col justify-between rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-6">
       <div class="space-y-4">
-        <div class="font-mono text-xs uppercase tracking-widest text-zinc-400">Free</div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-xs uppercase tracking-widest text-zinc-400">Free</span>
+          <% if authenticated? && current_workspace&.plan == "free" %>
+            <span class="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-0.5 font-mono text-[10px] text-zinc-200">CURRENT PLAN</span>
+          <% end %>
+        </div>
         <div class="flex items-baseline gap-1">
           <span class="text-4xl font-semibold text-white">$0</span>
           <span class="text-xs text-zinc-500">/ month</span>
@@ -33,7 +38,11 @@
           <li>✓ Unlimited approved runbooks &amp; CSV/MD exports</li>
         </ul>
       </div>
-      <%= link_to "Get Started Free", new_registration_path, class: "block rounded-md border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-zinc-700" %>
+      <% if authenticated? %>
+        <%= link_to "Go to Dashboard", dashboard_path, class: "block rounded-md border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-zinc-700" %>
+      <% else %>
+        <%= link_to "Get Started Free", new_registration_path, class: "block rounded-md border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-zinc-700" %>
+      <% end %>
     </div>
 
     <!-- Pro -->
@@ -57,8 +66,10 @@
           <li>✓ Slack/Discord notifications + monthly LLM budget caps</li>
         </ul>
       </div>
-      <% if authenticated? && ENV["STRIPE_PRO_PAYMENT_LINK"].present? %>
-        <%= link_to "Upgrade Workspace to Pro", "#{ENV['STRIPE_PRO_PAYMENT_LINK']}?client_reference_id=#{current_workspace.id}", target: "_blank", rel: "noopener", class: "block rounded-md bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
+      <% if authenticated? && current_workspace&.plan == "pro" %>
+        <span class="block rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-center text-sm font-semibold text-emerald-300">Active Pro Plan ✓</span>
+      <% elsif authenticated? && ENV["STRIPE_PRO_PAYMENT_LINK"].present? %>
+        <%= link_to "Upgrade Workspace to Pro ($49/mo)", "#{ENV['STRIPE_PRO_PAYMENT_LINK']}?client_reference_id=#{current_workspace.id}", target: "_blank", rel: "noopener", class: "block rounded-md bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
       <% else %>
         <%= link_to "Start Free, Upgrade Anytime", new_registration_path, class: "block rounded-md bg-emerald-500 px-4 py-2.5 text-center text-sm font-semibold text-zinc-950 hover:bg-emerald-400" %>
       <% end %>
