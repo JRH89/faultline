@@ -63,7 +63,12 @@ Rails.application.configure do
     protocol: ENV.fetch("APP_PROTOCOL", "https")
   }
 
-  if ENV["SMTP_ADDRESS"].present?
+  if ENV["MAILGUN_API_KEY"].present? && ENV["MAILGUN_DOMAIN"].present?
+    require Rails.root.join("lib/mailgun_delivery_method")
+    ActionMailer::Base.add_delivery_method(:mailgun, MailgunDeliveryMethod)
+    config.action_mailer.delivery_method = :mailgun
+    config.action_mailer.raise_delivery_errors = true
+  elsif ENV["SMTP_ADDRESS"].present?
     config.action_mailer.delivery_method = :smtp
     config.action_mailer.raise_delivery_errors = true
     config.action_mailer.smtp_settings = {
