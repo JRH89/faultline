@@ -5,7 +5,7 @@
       page_title = content_for(:title).presence || "Faultline — AI-Native Incident Investigation & Verified Runbook Platform"
       page_description = content_for(:meta_description).presence || "Bounded read-only AI incident investigation over your repos, git history, and logs with deterministic Ruby citation verification and two-way MCP runbook distribution."
       canonical_url = content_for(:canonical_url).presence || "#{request.base_url}#{request.path}"
-      og_image_url = "#{request.base_url}/og-image.png"
+      og_image_url = "#{request.base_url}/og-image.png?v=2"
     %>
     <meta charset="utf-8">
     <title><%= page_title %></title>
