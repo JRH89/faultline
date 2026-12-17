@@ -27,12 +27,8 @@ module Mcp
     private
 
     def post_jsonrpc(method_name, params)
-      uri = Mcp::SsrfGuard.validate_url!(@config.endpoint_url)
+      uri, http = Mcp::SsrfGuard.http_for(@config.endpoint_url, timeout: TIMEOUT_SECONDS)
 
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = (uri.scheme == "https")
-      http.open_timeout = TIMEOUT_SECONDS
-      http.read_timeout = TIMEOUT_SECONDS
 
       request = Net::HTTP::Post.new(uri.request_uri)
       request["Content-Type"] = "application/json"

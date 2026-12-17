@@ -12,14 +12,10 @@ module Notifications
       webhook = NotificationWebhook.find_by(id: webhook_id)
       return unless webhook&.enabled?
 
-      uri = Mcp::SsrfGuard.validate_url!(webhook.endpoint_url)
+      uri, http = Mcp::SsrfGuard.http_for(webhook.endpoint_url, timeout: TIMEOUT_SECONDS)
       body = format_payload(webhook.webhook_type, event_name, payload)
       json_body = JSON.generate(body)
 
-      http = Net::HTTP.new(uri.host, uri.port)
-      http.use_ssl = (uri.scheme == "https")
-      http.open_timeout = TIMEOUT_SECONDS
-      http.read_timeout = TIMEOUT_SECONDS
 
       request = Net::HTTP::Post.new(uri.request_uri)
       request["Content-Type"] = "application/json"

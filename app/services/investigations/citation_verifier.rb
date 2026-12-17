@@ -52,9 +52,17 @@ module Investigations
       locator = (raw["locator"] || raw[:locator]).to_s.strip
       quote = (raw["quote"] || raw[:quote] || raw["quoted_text"] || raw[:quoted_text]).to_s.strip
 
-      source_type = "incident_log" unless Citation::SOURCE_TYPES.include?(source_type)
       locator = source_type if locator.blank?
       quote = "(empty quote)" if quote.blank?
+
+      unless Citation::SOURCE_TYPES.include?(source_type)
+        # Never coerce an unknown source type into one we can verify: a hallucinated
+        # source must stay visibly unverified for the reviewer.
+        note = "Unsupported citation source_type: #{source_type.presence || '(blank)'}"
+        source_type = "incident_log"
+        return create_citation(claim_type, claim_index, source_type, locator, quote,
+                               { status: "unverified", tool_call: nil, note: note })
+      end
 
       result = case source_type
       when "repo_file"
@@ -69,6 +77,10 @@ module Investigations
         { status: "unverified", tool_call: nil, note: "Unsupported citation source_type: #{source_type}" }
       end
 
+      create_citation(claim_type, claim_index, source_type, locator, quote, result)
+    end
+
+    def create_citation(claim_type, claim_index, source_type, locator, quote, result)
       @run.citations.create!(
         tool_call: result[:tool_call],
         claim_type: claim_type,
@@ -90,12 +102,19 @@ module Investigations
 
       read_calls.each do |tc|
         payload = tc.result_payload.to_h
-        content = strip_line_numbers(payload["content"].to_s)
         read_start = payload["start_line"].to_i
         read_end = payload["end_line"].to_i
 
         if range_start && (range_start < read_start || (range_end && range_end > read_end))
           next
+        end
+
+        # With a cited range, the quote must fall inside those lines, not merely
+        # somewhere in a read that happens to cover them.
+        content = if range_start
+          lines_in_range(payload["content"].to_s, read_start, range_start, range_end)
+        else
+          strip_line_numbers(payload["content"].to_s)
         end
 
         if normalize_ws(content).include?(normalized_quote)
@@ -229,6 +248,23 @@ module Investigations
       else
         [ locator.strip, nil, nil ]
       end
+    end
+
+    # Returns the text of lines range_start..range_end from a read_file payload.
+    # Lines carry "  N | " prefixes; unnumbered lines are counted from read_start.
+    def lines_in_range(text, read_start, range_start, range_end)
+      expected = read_start.positive? ? read_start : 1
+      text.lines.filter_map do |line|
+        if (m = line.match(/\A\s*(\d+)\s*\|\s?(.*)\z/m))
+          number = m[1].to_i
+          body = m[2]
+        else
+          number = expected
+          body = line
+        end
+        expected = number + 1
+        body if number >= range_start && number <= range_end
+      end.join
     end
 
     def strip_line_numbers(text)

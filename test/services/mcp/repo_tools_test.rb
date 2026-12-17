@@ -78,5 +78,33 @@ module Mcp
         Mcp::SsrfGuard.validate_url!("http://169.254.169.254/latest/meta-data/")
       end
     end
+
+    test "ssrf guard blocks IPv4-mapped IPv6 and pins the validated address" do
+      assert Mcp::SsrfGuard.blocked?("::ffff:127.0.0.1")
+      assert Mcp::SsrfGuard.blocked?("::ffff:169.254.169.254")
+      assert_not Mcp::SsrfGuard.blocked?("93.184.215.14")
+
+      with_resolved_addresses([ "93.184.215.14" ]) do
+        uri, http = Mcp::SsrfGuard.http_for("https://mcp.example.com/mcp", timeout: 5)
+        assert_equal "mcp.example.com", uri.host
+        assert_equal "93.184.215.14", http.ipaddr
+      end
+
+      with_resolved_addresses([ "::ffff:10.0.0.5" ]) do
+        assert_raises(Mcp::SsrfGuard::BlockedAddressError) do
+          Mcp::SsrfGuard.http_for("https://rebind.example.com/mcp", timeout: 5)
+        end
+      end
+    end
+
+    private
+
+    def with_resolved_addresses(addresses)
+      original = Resolv.method(:getaddresses)
+      Resolv.define_singleton_method(:getaddresses) { |_host| addresses }
+      yield
+    ensure
+      Resolv.define_singleton_method(:getaddresses, original)
+    end
   end
 end

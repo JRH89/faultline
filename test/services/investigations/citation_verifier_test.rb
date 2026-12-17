@@ -146,5 +146,44 @@ module Investigations
         assert cit.verification_note.present?, "Expected concrete verification_note for #{cit.source_type}"
       end
     end
+
+    test "rejects a quote that is in the read but outside the cited line range" do
+      draft = {
+        "root_cause_hypotheses" => [
+          {
+            "hypothesis" => "Charge captured without dedup",
+            "confidence" => "high",
+            "citations" => [
+              { "source_type" => "repo_file", "locator" => "app/services/webhook_handler.rb:1-2", "quote" => "@ledger.capture_charge!(payload)" },
+              { "source_type" => "repo_file", "locator" => "app/services/webhook_handler.rb:3", "quote" => "@ledger.capture_charge!(payload)" }
+            ]
+          }
+        ]
+      }
+
+      summary = CitationVerifier.new(@run).call(draft)
+      assert_equal({ "total" => 2, "verified" => 1, "unverified" => 1 }, summary)
+      outside = @run.citations.find_by(locator: "app/services/webhook_handler.rb:1-2")
+      assert_equal "unverified", outside.verification_status
+    end
+
+    test "keeps citations with an unknown source_type unverified" do
+      draft = {
+        "timeline" => [
+          {
+            "event" => "Duplicate charge logged",
+            "citations" => [
+              { "source_type" => "slack_thread", "locator" => "#incidents", "quote" => "DUPLICATE_CHARGE detected for order_id=ord_7712" }
+            ]
+          }
+        ]
+      }
+
+      summary = CitationVerifier.new(@run).call(draft)
+      assert_equal 0, summary["verified"]
+      citation = @run.citations.sole
+      assert_equal "unverified", citation.verification_status
+      assert_match "Unsupported citation source_type: slack_thread", citation.verification_note
+    end
   end
 end
